@@ -1,0 +1,243 @@
+/**
+ * Modelo del documento del editor (designs.data, version 1).
+ * Es isomórfico: lo usan el cliente (editor) y el servidor (validación al guardar).
+ */
+
+export type Align = "left" | "center" | "right";
+
+type Base = {
+  id: string;
+  name?: string;
+  x: number;
+  y: number;
+  rotation: number;
+  opacity: number;
+  locked?: boolean;
+  hidden?: boolean;
+};
+
+export type TextEl = Base & {
+  type: "text";
+  text: string;
+  /** Ancho de la caja; con autoWidth se recalcula al editar. */
+  width: number;
+  autoWidth: boolean;
+  fontFamily: string;
+  fontSize: number;
+  fontWeight: number;
+  italic: boolean;
+  underline: boolean;
+  fill: string;
+  align: Align;
+  lineHeight: number;
+  letterSpacing: number;
+  uppercase: boolean;
+};
+
+export type RectEl = Base & {
+  type: "rect";
+  width: number;
+  height: number;
+  fill: string;
+  stroke: string;
+  strokeWidth: number;
+  cornerRadius: number;
+};
+
+export type EllipseEl = Base & {
+  type: "ellipse";
+  width: number;
+  height: number;
+  fill: string;
+  stroke: string;
+  strokeWidth: number;
+};
+
+export type LineEl = Base & {
+  type: "line";
+  /** Puntos relativos a (x, y): [x1, y1, x2, y2, ...] */
+  points: number[];
+  stroke: string;
+  strokeWidth: number;
+  dash: boolean;
+};
+
+export type GroupEl = Base & {
+  type: "group";
+  children: Element[];
+};
+
+export type Element = TextEl | RectEl | EllipseEl | LineEl | GroupEl;
+export type ElementType = Element["type"];
+
+export type DesignData = {
+  version: 1;
+  background: string;
+  elements: Element[];
+};
+
+export const EMPTY_DESIGN: DesignData = { version: 1, background: "#ffffff", elements: [] };
+
+/** Tamaño máximo del JSON guardado (bytes). */
+export const MAX_DESIGN_BYTES = 2_000_000;
+const MAX_ELEMENTS = 2000;
+
+// ---------- validación ----------
+
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const isStr = (v: unknown, max = 5000): v is string => typeof v === "string" && v.length <= max;
+const isColor = (v: unknown): v is string => typeof v === "string" && /^(#[0-9a-f]{3,8}|transparent)$/i.test(v);
+const isBool = (v: unknown): v is boolean => typeof v === "boolean";
+
+function checkBase(e: Record<string, unknown>) {
+  return (
+    isStr(e.id, 64) &&
+    (e.name === undefined || isStr(e.name, 120)) &&
+    isNum(e.x) &&
+    isNum(e.y) &&
+    isNum(e.rotation) &&
+    isNum(e.opacity) &&
+    (e.locked === undefined || isBool(e.locked)) &&
+    (e.hidden === undefined || isBool(e.hidden))
+  );
+}
+
+function checkElement(e: unknown, depth: number, count: { n: number }): e is Element {
+  if (!e || typeof e !== "object" || depth > 8 || ++count.n > MAX_ELEMENTS) return false;
+  const o = e as Record<string, unknown>;
+  if (!checkBase(o)) return false;
+  switch (o.type) {
+    case "text":
+      return (
+        isStr(o.text, 20000) && isNum(o.width) && isBool(o.autoWidth) && isStr(o.fontFamily, 100) && isNum(o.fontSize) &&
+        isNum(o.fontWeight) && isBool(o.italic) && isBool(o.underline) && isColor(o.fill) &&
+        (o.align === "left" || o.align === "center" || o.align === "right") && isNum(o.lineHeight) &&
+        isNum(o.letterSpacing) && isBool(o.uppercase)
+      );
+    case "rect":
+      return isNum(o.width) && isNum(o.height) && isColor(o.fill) && isColor(o.stroke) && isNum(o.strokeWidth) && isNum(o.cornerRadius);
+    case "ellipse":
+      return isNum(o.width) && isNum(o.height) && isColor(o.fill) && isColor(o.stroke) && isNum(o.strokeWidth);
+    case "line":
+      return Array.isArray(o.points) && o.points.length >= 4 && o.points.length <= 1000 && o.points.every(isNum) && isColor(o.stroke) && isNum(o.strokeWidth) && isBool(o.dash);
+    case "group":
+      return Array.isArray(o.children) && o.children.every((c) => checkElement(c, depth + 1, count));
+    default:
+      return false;
+  }
+}
+
+/** Valida un documento. Devuelve null si no es válido. */
+export function parseDesignData(raw: unknown): DesignData | null {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  if (o.version !== 1 || !isColor(o.background) || !Array.isArray(o.elements)) return null;
+  const count = { n: 0 };
+  if (!o.elements.every((e) => checkElement(e, 0, count))) return null;
+  return o as DesignData;
+}
+
+// ---------- utilidades de árbol ----------
+
+export function findElement(elements: Element[], id: string): Element | undefined {
+  for (const e of elements) {
+    if (e.id === id) return e;
+    if (e.type === "group") {
+      const found = findElement(e.children, id);
+      if (found) return found;
+    }
+  }
+}
+
+/** Aplica fn a los elementos con esos ids (en cualquier nivel). */
+export function mapElements(elements: Element[], ids: Set<string>, fn: (e: Element) => Element): Element[] {
+  return elements.map((e) => {
+    const next = ids.has(e.id) ? fn(e) : e;
+    return next.type === "group" ? { ...next, children: mapElements(next.children, ids, fn) } : next;
+  });
+}
+
+export function removeElements(elements: Element[], ids: Set<string>): Element[] {
+  return elements
+    .filter((e) => !ids.has(e.id))
+    .map((e) => (e.type === "group" ? { ...e, children: removeElements(e.children, ids) } : e));
+}
+
+/** Copia profunda con ids nuevos (duplicar, pegar). */
+export function cloneWithNewIds(e: Element, newId: () => string): Element {
+  const copy = { ...e, id: newId() } as Element;
+  if (copy.type === "group") copy.children = copy.children.map((c) => cloneWithNewIds(c, newId));
+  return copy;
+}
+
+/** Colores usados en el documento (para el selector de color). */
+export function documentColors(doc: DesignData): string[] {
+  const set = new Set<string>([doc.background]);
+  const walk = (els: Element[]) =>
+    els.forEach((e) => {
+      if ("fill" in e && e.fill !== "transparent") set.add(e.fill.toLowerCase());
+      if ("stroke" in e && e.stroke !== "transparent") set.add(e.stroke.toLowerCase());
+      if (e.type === "group") walk(e.children);
+    });
+  walk(doc.elements);
+  return [...set];
+}
+
+// ---------- fábricas ----------
+
+export const TEXT_PRESETS = {
+  heading: { label: "Agregar un título", fontSize: 96, fontWeight: 700, text: "Agregar un título" },
+  subheading: { label: "Agregar un subtítulo", fontSize: 56, fontWeight: 600, text: "Agregar un subtítulo" },
+  body: { label: "Agregar texto de cuerpo", fontSize: 32, fontWeight: 400, text: "Agregar un poco de texto" },
+} as const;
+
+export const DEFAULT_FONT = "Inter";
+
+export function makeText(id: string, props: Partial<TextEl> & Pick<TextEl, "x" | "y">): TextEl {
+  return {
+    id,
+    type: "text",
+    text: "Escribe algo",
+    width: 400,
+    autoWidth: true,
+    fontFamily: DEFAULT_FONT,
+    fontSize: 48,
+    fontWeight: 400,
+    italic: false,
+    underline: false,
+    fill: "#222423",
+    align: "left",
+    lineHeight: 1.2,
+    letterSpacing: 0,
+    uppercase: false,
+    rotation: 0,
+    opacity: 1,
+    ...props,
+  };
+}
+
+export function makeRect(id: string, props: Partial<RectEl> & Pick<RectEl, "x" | "y">): RectEl {
+  return { id, type: "rect", width: 300, height: 300, fill: "#5c8afd", stroke: "transparent", strokeWidth: 0, cornerRadius: 0, rotation: 0, opacity: 1, ...props };
+}
+
+export function makeEllipse(id: string, props: Partial<EllipseEl> & Pick<EllipseEl, "x" | "y">): EllipseEl {
+  return { id, type: "ellipse", width: 300, height: 300, fill: "#f7a4d4", stroke: "transparent", strokeWidth: 0, rotation: 0, opacity: 1, ...props };
+}
+
+export function makeLine(id: string, props: Partial<LineEl> & Pick<LineEl, "x" | "y">): LineEl {
+  return { id, type: "line", points: [0, 0, 400, 0], stroke: "#222423", strokeWidth: 8, dash: false, rotation: 0, opacity: 1, ...props };
+}
+
+export const TYPE_LABEL: Record<ElementType, string> = {
+  text: "Texto",
+  rect: "Rectángulo",
+  ellipse: "Elipse",
+  line: "Línea",
+  group: "Grupo",
+};
+
+export function elementLabel(e: Element) {
+  if (e.name) return e.name;
+  if (e.type === "text") return e.text.split("\n")[0].slice(0, 40) || "Texto";
+  return TYPE_LABEL[e.type];
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Skeleton } from "@/components/ui/misc";
+import { EMPTY_DESIGN, parseDesignData } from "@/editor/model";
 import { getMyDesign } from "@/server/designs";
 import { EditorShell } from "./editor-shell";
 
@@ -22,7 +23,16 @@ async function Editor({ params }: { params: PageProps<"/design/[id]">["params"] 
   if (!design) notFound();
   return (
     <EditorShell
-      design={{ id: design.id, title: design.title, kind: design.kind, width: design.width, height: design.height, updatedAt: design.updatedAt }}
+      design={{
+        id: design.id,
+        title: design.title,
+        kind: design.kind,
+        width: design.width,
+        height: design.height,
+        updatedAt: design.updatedAt,
+        // Si el contenido guardado no es válido, el editor abre vacío en vez de fallar.
+        data: parseDesignData(design.data) ?? EMPTY_DESIGN,
+      }}
     />
   );
 }

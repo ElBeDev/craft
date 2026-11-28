@@ -1,0 +1,75 @@
+"use client";
+
+import { useEffect } from "react";
+import { tinykeys } from "tinykeys";
+import type { EditorStore, Tool } from "./store";
+
+const isTyping = () => {
+  const a = document.activeElement as HTMLElement | null;
+  return !!a && (a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement || a instanceof HTMLSelectElement || a.isContentEditable);
+};
+
+/** Atajos del editor (ver plan/04-editor-investigacion.md). */
+export function useShortcuts(store: EditorStore, extra: { onShowHelp?: () => void } = {}) {
+  useEffect(() => {
+    const s = () => store.getState();
+    // Envuelve: ignora si se escribe en un campo y bloquea la acción del navegador.
+    const k = (fn: (e: KeyboardEvent) => void, { allowWhileTyping = false } = {}) => (e: KeyboardEvent) => {
+      if (!allowWhileTyping && isTyping()) return;
+      if (s().editingTextId) return;
+      e.preventDefault();
+      fn(e);
+    };
+    const tool = (t: Tool) => k(() => s().setTool(t));
+    const nudge = (dx: number, dy: number) => k(() => s().nudge(dx, dy));
+
+    return tinykeys(window, {
+      "$mod+KeyZ": k(() => s().undo()),
+      "$mod+Shift+KeyZ": k(() => s().redo()),
+      "$mod+KeyY": k(() => s().redo()),
+      "$mod+KeyD": k(() => s().duplicateSelected()),
+      "$mod+KeyC": k(() => s().copySelected()),
+      "$mod+KeyV": k(() => s().paste()),
+      "$mod+KeyX": k(() => {
+        s().copySelected();
+        s().deleteSelected();
+      }),
+      "$mod+KeyA": k(() => s().selectAll()),
+      Backspace: k(() => s().deleteSelected()),
+      Delete: k(() => s().deleteSelected()),
+      Escape: k(() => {
+        s().select([]);
+        s().setTool("select");
+      }),
+      Enter: k(() => {
+        const { selectedIds, doc } = s();
+        const el = selectedIds.length === 1 ? doc.elements.find((e) => e.id === selectedIds[0]) : undefined;
+        if (el?.type === "text") s().setEditingText(el.id);
+      }),
+      ArrowLeft: nudge(-1, 0),
+      ArrowRight: nudge(1, 0),
+      ArrowUp: nudge(0, -1),
+      ArrowDown: nudge(0, 1),
+      "Shift+ArrowLeft": nudge(-10, 0),
+      "Shift+ArrowRight": nudge(10, 0),
+      "Shift+ArrowUp": nudge(0, -10),
+      "Shift+ArrowDown": nudge(0, 10),
+      "Shift+Digit1": k(() => s().fitToScreen()),
+      "Shift+Digit0": k(() => s().zoomTo(1)),
+      "$mod+Equal": k(() => s().zoomBy(1.25)),
+      "$mod+Minus": k(() => s().zoomBy(0.8)),
+      "$mod+Digit0": k(() => s().fitToScreen()),
+      KeyV: tool("select"),
+      KeyH: tool("hand"),
+      KeyT: tool("text"),
+      KeyR: tool("rect"),
+      KeyO: tool("ellipse"),
+      KeyL: tool("line"),
+      "Shift+Slash": k(() => extra.onShowHelp?.()),
+    }, {
+      // Por defecto tinykeys ignora teclas mantenidas (event.repeat); aquí sí
+      // las queremos (empujar manteniendo una flecha). Los campos se filtran en k().
+      ignore: (e) => e.isComposing,
+    });
+  }, [store, extra]);
+}

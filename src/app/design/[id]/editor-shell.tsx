@@ -1,25 +1,91 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { Redo2, Undo2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Tag } from "@/components/ui/misc";
 import { toast } from "@/components/ui/toast";
+import { ensureFont } from "@/editor/fonts";
+import type { DesignData, Element } from "@/editor/model";
+import { createEditorStore, EditorStoreContext, useEditor, type EditorStore } from "@/editor/store";
+import { TextEditor } from "@/editor/text-editor";
+import { BottomBar } from "@/editor/ui/bottom-bar";
+import { ShortcutsDialog } from "@/editor/ui/shortcuts-dialog";
+import { SidePanel, type PanelKey } from "@/editor/ui/side-panel";
+import { useAutosave, type SaveStatus } from "@/editor/use-autosave";
+import { useShortcuts } from "@/editor/use-shortcuts";
+import { cn } from "@/lib/cn";
 import { kindColor, kindLabel } from "@/lib/formats";
 import { renameDesign } from "@/server/design-actions";
 
+// Konva solo funciona en el navegador.
+const EditorCanvas = dynamic(() => import("@/editor/canvas/canvas"), { ssr: false });
+
 type Props = {
-  design: { id: string; title: string; kind: string; width: number; height: number; updatedAt: string };
+  design: { id: string; title: string; kind: string; width: number; height: number; updatedAt: string; data: DesignData };
 };
 
-/**
- * Estructura del editor (meta 3): barra con título editable y el lienzo en
- * blanco del tamaño correcto. Las herramientas llegan en la meta 4.
- */
 export function EditorShell({ design }: Props) {
+  const [store] = useState(() => createEditorStore({ designId: design.id, width: design.width, height: design.height, doc: design.data }));
+  const status = useAutosave(store);
+  const [panel, setPanel] = useState<PanelKey | null>("text");
+  const [helpOpen, setHelpOpen] = useState(false);
+  const shortcutsExtra = useMemo(() => ({ onShowHelp: () => setHelpOpen(true) }), []);
+  useShortcuts(store, shortcutsExtra);
+  useDocumentFonts(store);
+
+  return (
+    <EditorStoreContext value={store}>
+      <div className="flex h-dvh flex-col overflow-hidden bg-canvas-soft">
+        <TopBar design={design} status={status} />
+        <div className="flex min-h-0 flex-1 gap-2.5 px-2.5 pb-2.5">
+          <SidePanel open={panel} onOpen={setPanel} />
+          <main className="relative min-w-0 flex-1 overflow-hidden rounded-panel" aria-label="Lienzo">
+            <EditorCanvas onEditText={(id) => store.getState().setEditingText(id)} />
+            <TextEditor />
+            <EmptyHint />
+            <BottomBar onShowHelp={() => setHelpOpen(true)} />
+          </main>
+        </div>
+      </div>
+      <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+    </EditorStoreContext>
+  );
+}
+
+/** Carga las fuentes usadas por los textos del documento. */
+function useDocumentFonts(store: EditorStore) {
+  useEffect(() => {
+    const load = (els: Element[]) =>
+      els.forEach((e) => {
+        if (e.type === "text") ensureFont(e.fontFamily);
+        if (e.type === "group") load(e.children);
+      });
+    load(store.getState().doc.elements);
+    return store.subscribe((s, prev) => {
+      if (s.doc !== prev.doc) load(s.doc.elements);
+    });
+  }, [store]);
+}
+
+const STATUS_TEXT: Record<SaveStatus, string> = {
+  saved: "Guardado",
+  pending: "Sin guardar",
+  saving: "Guardando…",
+  offline: "Sin conexión",
+  error: "Error al guardar",
+};
+
+function TopBar({ design, status }: { design: Props["design"]; status: SaveStatus }) {
   const [title, setTitle] = useState(design.title);
   const savedTitle = useRef(design.title);
-  const [isSaving, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
+  const canUndo = useEditor((s) => s.past.length > 0);
+  const canRedo = useEditor((s) => s.future.length > 0);
+  const undo = useEditor((s) => s.undo);
+  const redo = useEditor((s) => s.redo);
 
   function saveTitle() {
     const next = title.trim();
@@ -35,85 +101,67 @@ export function EditorShell({ design }: Props) {
     });
   }
 
+  const iconBtn = "flex size-8 items-center justify-center rounded-control text-ink-soft transition hover:bg-surface-muted hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent";
+
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-canvas-soft">
-      <header className="surface relative z-10 m-2.5 flex h-12 shrink-0 items-center gap-2 px-2">
-        <Link href="/dashboard" className={buttonClasses({ variant: "ghost", size: "sm" })}>
-          <span aria-hidden>←</span> Mis diseños
-        </Link>
+    <header className="surface relative z-10 m-2.5 flex h-12 shrink-0 items-center gap-1 px-2">
+      <Link href="/dashboard" className={buttonClasses({ variant: "ghost", size: "sm" })}>
+        <span aria-hidden>←</span> <span className="hidden sm:inline">Mis diseños</span>
+      </Link>
+      <span aria-hidden className="mx-1 h-5 w-px bg-line" />
+      <button type="button" className={iconBtn} disabled={!canUndo} onClick={undo} aria-label="Deshacer (⌘Z)" title="Deshacer (⌘Z)">
+        <Undo2 size={17} />
+      </button>
+      <button type="button" className={iconBtn} disabled={!canRedo} onClick={redo} aria-label="Rehacer (⇧⌘Z)" title="Rehacer (⇧⌘Z)">
+        <Redo2 size={17} />
+      </button>
 
-        <div className="absolute left-1/2 flex w-[min(420px,45vw)] -translate-x-1/2 items-center">
-          <label htmlFor="design-title" className="sr-only">Título del diseño</label>
-          <input
-            id="design-title"
-            value={title}
-            maxLength={120}
-            onChange={(e) => setTitle(e.target.value)}
-            onBlur={saveTitle}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") e.currentTarget.blur();
-              if (e.key === "Escape") {
-                setTitle(savedTitle.current);
-                e.currentTarget.blur();
-              }
-            }}
-            className="h-8 w-full truncate rounded-control bg-transparent px-2 text-center text-[15px] font-medium hover:bg-surface-muted focus:bg-surface-muted focus:outline-none"
-          />
-        </div>
+      <div className="absolute left-1/2 flex w-[min(420px,40vw)] -translate-x-1/2 items-center">
+        <label htmlFor="design-title" className="sr-only">Título del diseño</label>
+        <input
+          id="design-title"
+          value={title}
+          maxLength={120}
+          onChange={(e) => setTitle(e.target.value)}
+          onBlur={saveTitle}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+            if (e.key === "Escape") {
+              setTitle(savedTitle.current);
+              e.currentTarget.blur();
+            }
+          }}
+          className="h-8 w-full truncate rounded-control bg-transparent px-2 text-center text-[15px] font-medium hover:bg-surface-muted focus:bg-surface-muted focus:outline-none"
+        />
+      </div>
 
-        <div className="ml-auto flex items-center gap-2">
-          <span className="hidden text-xs text-ink-faint sm:inline" aria-live="polite">
-            {isSaving ? "Guardando…" : "Guardado"}
-          </span>
-          <Tag color={kindColor(design.kind)} className="hidden md:inline-flex">
-            {kindLabel(design.kind)}
-          </Tag>
-          <button type="button" disabled title="Llega en la meta 5" className={buttonClasses({ size: "sm" })}>
-            Exportar
-          </button>
-        </div>
-      </header>
-
-      <Artboard width={design.width} height={design.height} />
-    </div>
+      <div className="ml-auto flex items-center gap-2">
+        <span
+          className={cn("hidden items-center gap-1.5 text-xs sm:flex", status === "error" || status === "offline" ? "text-danger" : "text-ink-faint")}
+          aria-live="polite"
+        >
+          <span aria-hidden className={cn("size-1.5 rounded-full", status === "saved" ? "bg-green" : status === "saving" || status === "pending" ? "bg-blue animate-pulse" : "bg-orange")} />
+          {STATUS_TEXT[status]}
+        </span>
+        <Tag color={kindColor(design.kind)} className="hidden lg:inline-flex">
+          {kindLabel(design.kind)} · {design.width}×{design.height}
+        </Tag>
+        <button type="button" disabled title="Llega en la meta 5" className={buttonClasses({ size: "sm" })}>
+          Exportar
+        </button>
+      </div>
+    </header>
   );
 }
 
-/** Lienzo en blanco escalado para caber en la pantalla, con el % de zoom. */
-function Artboard({ width, height }: { width: number; height: number }) {
-  const areaRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState<number | null>(null);
-
-  useEffect(() => {
-    const area = areaRef.current;
-    if (!area) return;
-    const update = () => {
-      const pad = 48;
-      setScale(Math.min((area.clientWidth - pad * 2) / width, (area.clientHeight - pad * 2) / height, 1));
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(area);
-    return () => ro.disconnect();
-  }, [width, height]);
-
+/** Pista cuando el diseño está vacío. */
+function EmptyHint() {
+  const empty = useEditor((s) => s.doc.elements.length === 0);
+  const editing = useEditor((s) => !!s.editingTextId);
+  if (!empty || editing) return null;
   return (
-    <main ref={areaRef} className="relative min-h-0 flex-1">
-      {scale !== null && (
-        <div
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white shadow-pop"
-          style={{ width: width * scale, height: height * scale }}
-          aria-label={`Lienzo de ${width} × ${height} px`}
-        />
-      )}
-      <div className="surface absolute bottom-2.5 left-2.5 flex h-9 items-center gap-3 px-3 text-xs text-ink-soft">
-        <span className="tabular-nums">{width} × {height} px</span>
-        <span aria-hidden className="h-4 w-px bg-line" />
-        <span className="tabular-nums">{scale !== null ? Math.round(scale * 100) : "–"} %</span>
-      </div>
-      <div className="surface absolute bottom-2.5 right-2.5 hidden max-w-xs px-4 py-3 text-xs text-ink-soft md:block">
-        Las herramientas de edición (texto, formas, capas) llegan en la meta 4.
-      </div>
-    </main>
+    <p className="surface pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 px-4 py-2 text-sm text-ink-soft">
+      Pulsa <kbd className="rounded bg-surface-sunken px-1.5 font-sans font-medium">T</kbd> y haz clic para escribir, o elige algo del panel.
+    </p>
   );
 }

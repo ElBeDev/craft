@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { designs } from "@/db/schema";
+import { MAX_DESIGN_BYTES, parseDesignData } from "@/editor/model";
 import { CUSTOM_LIMITS, FORMATS, isPresetKind } from "@/lib/formats";
 import { requireUserId } from "@/lib/session";
 import { isDesignId } from "./designs";
@@ -42,6 +43,25 @@ export async function createDesign(input: { kind: string; width?: number; height
 
   const [row] = await db.insert(designs).values({ userId, kind, width, height }).returning({ id: designs.id });
   redirect(`/design/${row.id}`);
+}
+
+/**
+ * Guarda el contenido del lienzo (autoguardado). Valida la forma y el tamaño;
+ * no llama a refresh() para no re-renderizar el editor en cada guardado.
+ */
+export async function saveDesignContent(id: string, data: unknown): Promise<ActionResult & { savedAt?: string }> {
+  const userId = await requireUserId();
+  if (!isDesignId(id)) return { ok: false, error: "Diseño no encontrado." };
+  const parsed = parseDesignData(data);
+  if (!parsed) return { ok: false, error: "El contenido del diseño no es válido." };
+  if (JSON.stringify(parsed).length > MAX_DESIGN_BYTES) return { ok: false, error: "El diseño es demasiado grande." };
+  const updated = await db
+    .update(designs)
+    .set({ data: parsed, updatedAt: sql`now()` })
+    .where(and(eq(designs.id, id), eq(designs.userId, userId)))
+    .returning({ updatedAt: designs.updatedAt });
+  if (!updated.length) return { ok: false, error: "Diseño no encontrado." };
+  return { ok: true, savedAt: updated[0].updatedAt.toISOString() };
 }
 
 export async function renameDesign(id: string, rawTitle: string): Promise<ActionResult> {

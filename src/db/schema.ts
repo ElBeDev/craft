@@ -6,10 +6,10 @@ import { user } from "./auth-schema";
 
 export * from "./auth-schema";
 
-/** Contenido del lienzo. El esquema real se define en la meta 4 (versionado). */
-export type DesignData = { version: 1; background: string; elements: unknown[] };
+// Ruta relativa (no "@/"): drizzle-kit carga este archivo sin los alias de tsconfig.
+import { EMPTY_DESIGN, type DesignData } from "../editor/model";
 
-export const EMPTY_DESIGN: DesignData = { version: 1, background: "#ffffff", elements: [] };
+export { EMPTY_DESIGN, type DesignData };
 
 // Meta 3: diseños de cada usuario.
 export const designs = pgTable(
