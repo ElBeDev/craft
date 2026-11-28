@@ -38,30 +38,38 @@ Better Auth 1.7 (docs en better-auth.com/docs, versión 1.7):
 ## Tareas
 
 ### Servidor
-- [ ] 1.1 Instalar `better-auth`, `@better-auth/drizzle-adapter`, `drizzle-orm`, `@neondatabase/serverless`, `server-only`; y como dev: `drizzle-kit`, `tsx` y `dotenv`
-- [ ] 1.2 `src/db/index.ts`: Drizzle con `neon-http` y `DATABASE_URL`
-- [ ] 1.3 `src/lib/auth.ts`: `createAuth({ allowSignUp })` con el adaptador de Drizzle, `emailAndPassword` (`disableSignUp`), `username()`, sesión de 30 días, rate limit en base de datos, `disabledPaths` y `nextCookies()` al final
-- [ ] 1.4 Generar el esquema de auth en `src/db/auth-schema.ts`, migrar con `drizzle-kit` y confirmar las tablas en Neon
-- [ ] 1.5 `src/app/api/auth/[...all]/route.ts`; comprobar que `GET /api/auth/ok` devuelve `{ "status": "ok" }`
-- [ ] 1.6 `src/lib/session.ts`: `getCurrentUser()` (caché privada, para renderizar) y `requireUserId()` (sin caché, para Server Actions)
-- [ ] 1.7 `src/proxy.ts`: solo revisa la cookie y redirige a `/sign-in?next=`
+- [x] 1.1 Instalar `better-auth`, `@better-auth/drizzle-adapter`, `drizzle-orm`, `@neondatabase/serverless`, `server-only`; y como dev: `drizzle-kit`, `tsx` y `dotenv`
+- [x] 1.2 `src/db/index.ts`: Drizzle con `neon-http` y `DATABASE_URL`
+- [x] 1.3 `src/lib/auth.ts`: `createAuth({ allowSignUp })` con el adaptador de Drizzle, `emailAndPassword` (`disableSignUp`), `username()`, sesión de 30 días, rate limit en base de datos, `disabledPaths` y `nextCookies()` al final
+- [x] 1.4 Generar el esquema de auth en `src/db/auth-schema.ts`, migrar con `drizzle-kit` y confirmar las tablas en Neon
+- [x] 1.5 `src/app/api/auth/[...all]/route.ts`; comprobar que `GET /api/auth/ok` devuelve `{ "status": "ok" }`
+- [x] 1.6 `src/lib/session.ts`: `getCurrentUser()` (caché privada, para renderizar) y `requireUserId()` (sin caché, para Server Actions)
+- [x] 1.7 `src/proxy.ts`: solo revisa la cookie y redirige a `/sign-in?next=`
 
 ### Usuarios (scripts)
-- [ ] 1.8 `npm run user:create -- <usuario> <contraseña> [nombre]`
-- [ ] 1.9 `npm run user:list`: lista usuario, nombre y fecha de creación, sin datos sensibles
-- [ ] 1.10 `npm run user:password -- <usuario> <nueva>`: restablecer la contraseña
-- [ ] 1.11 Crear el usuario de muestra `demo`. Su contraseña se guarda en `credenciales-demo.local.txt`, que está en `.gitignore`
+- [x] 1.8 `npm run user:create -- <usuario> <contraseña> [nombre]`
+- [x] 1.9 `npm run user:list`: lista usuario, nombre y fecha de creación, sin datos sensibles
+- [x] 1.10 `npm run user:password -- <usuario> <nueva>`: restablecer la contraseña
+- [x] 1.11 Crear el usuario de muestra `demo`. Su contraseña se guarda en `credenciales-demo.local.txt`, que está en `.gitignore`
 
 ### Interfaz (estilo de la meta 2)
-- [ ] 1.12 `src/lib/auth-client.ts` con `createAuthClient` y `usernameClient()`
-- [ ] 1.13 `/sign-in`: panel visual oscuro con tarjetas flotantes y una tarjeta blanca con usuario, contraseña y "Entrar ⏎". Muestra errores y respeta `?next=`
-- [ ] 1.14 Menú de cuenta en la barra superior: nombre, @usuario, "Mi cuenta" y "Cerrar sesión"
-- [ ] 1.15 `/account`: cambiar nombre, cambiar contraseña (pide la actual) y cerrar las demás sesiones
+- [x] 1.12 `src/lib/auth-client.ts` con `createAuthClient` y `usernameClient()`
+- [x] 1.13 `/sign-in`: panel visual oscuro con tarjetas flotantes y una tarjeta blanca con usuario, contraseña y "Entrar ⏎". Muestra errores y respeta `?next=`
+- [x] 1.14 Menú de cuenta en la barra superior: nombre, @usuario, "Mi cuenta" y "Cerrar sesión"
+- [x] 1.15 `/account`: cambiar nombre, cambiar contraseña (pide la actual) y cerrar las demás sesiones
 
 ### Verificación
-- [ ] 1.16 Local: entrar ✓, contraseña incorrecta muestra error, ruta privada sin sesión redirige, `?next=` regresa a la ruta original, cerrar sesión, y que `POST /api/auth/sign-up/email` sea rechazado
-- [ ] 1.17 `npm run build` sin errores
-- [ ] 1.18 Lo mismo en producción. Muchos intentos fallidos seguidos activan el límite
+- [x] 1.16 Local: entrar ✓, contraseña incorrecta muestra error, ruta privada sin sesión redirige, `?next=` regresa a la ruta original, cerrar sesión, y que `POST /api/auth/sign-up/email` sea rechazado
+- [x] 1.17 `npm run build` sin errores
+- [x] 1.18 Lo mismo en producción. Muchos intentos fallidos seguidos activan el límite
+
+## Resultado (2026-11-27) ✅
+- Versiones: better-auth 1.7.28, @better-auth/drizzle-adapter 1.7.28, drizzle-orm 0.45.4, drizzle-kit 0.31.11, @neondatabase/serverless 1.2.2
+- Migración `drizzle/0000_auth.sql` aplicada en Neon: user, session, account, verification, rate_limit
+- **Local:** entrar ✓; contraseña incorrecta → 401 con mensaje en pantalla; `/dashboard` sin sesión → `/sign-in?next=…`; `sign-up` → 400 `EMAIL_PASSWORD_SIGN_UP_DISABLED`; `/sign-in/email` → 404; cambiar nombre ✓ (la barra se actualiza); cerrar sesión ✓
+- **Producción** (https://craft-delta-nine.vercel.app): mismas pruebas ✓. Rate limit: con 1 entrada correcta y 6 fallidas en el mismo minuto, las respuestas fueron 401 ×4 y luego 429
+- Usuario de muestra `demo`: contraseña en `credenciales-demo.local.txt` (no está en git)
+- No probado aún: cambiar contraseña y "cerrar las demás sesiones" desde la UI
 
 ## Listo cuando
 En producción, `demo` puede entrar, salir y volver a entrar. Nadie puede registrarse. Sin sesión, ninguna ruta privada es accesible.

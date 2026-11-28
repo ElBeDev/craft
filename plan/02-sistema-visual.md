@@ -48,13 +48,19 @@ Medido con los estilos calculados de la página en el navegador:
 **Menú [+]:** abre un panel lateral con la navegación: Mis diseños, Plantillas, Marca y Subidas. Las secciones que aún no existen se ven deshabilitadas con la etiqueta "Pronto".
 
 ## Tareas
-- [ ] 2.1 Elegir la tipografía. Probar Geist contra 1–2 alternativas libres con `next/font` y anotar la decisión en PLAN.md
-- [ ] 2.2 Tokens en `src/app/globals.css` (tema de Tailwind): colores, radios, sombras suaves, espaciado y tamaños de texto. Modo claro primero; el oscuro queda para después
-- [ ] 2.3 Componentes base en `src/components/ui/`: `Button` (primario oscuro, secundario con borde, partido con ⏎), `Input`, `Label`, `Card`, `Tag` (rosa, azul, verde, naranja), `Counter` `(n)`, `Dialog`, `Menu`/`Dropdown`, `Toast`, `Skeleton`
-- [ ] 2.4 `AppShell`: barra flotante y área de contenido. `MenuPanel` con la navegación
+- [~] 2.1 Elegir la tipografía. **Provisional: Geist** (ya venía con Next; grotesca limpia y cercana). Falta compararla con alternativas. Probar Geist contra 1–2 alternativas libres con `next/font` y anotar la decisión en PLAN.md
+- [x] 2.2 Tokens en `src/app/globals.css` (tema de Tailwind): colores, radios, sombras suaves, espaciado y tamaños de texto. Modo claro primero; el oscuro queda para después
+- [~] 2.3 Componentes base. **Hechos:** `Button` (primario, outline, ghost, danger, partido con ⏎), `Field`, `Card`, `Tag`, `Counter`, `Skeleton`, `Logo`; los menús usan la Popover API nativa. **Faltan:** `Dialog`, `Toast` (se hacen en la meta 3, donde se usan) en `src/components/ui/`: `Button` (primario oscuro, secundario con borde, partido con ⏎), `Input`, `Label`, `Card`, `Tag` (rosa, azul, verde, naranja), `Counter` `(n)`, `Dialog`, `Menu`/`Dropdown`, `Toast`, `Skeleton`
+- [x] 2.4 `AppShell`: barra flotante y área de contenido. `MenuPanel` con la navegación
 - [ ] 2.5 Página interna `/dev/ui` (solo en desarrollo) que muestre todos los componentes para revisarlos
-- [ ] 2.6 Accesibilidad básica: foco visible, contraste AA en texto y navegación con teclado en menús y diálogos
-- [ ] 2.7 Responsive: la barra y la cuadrícula funcionan en móvil. El editor puede pedir pantalla grande
+- [~] 2.6 Accesibilidad básica: foco visible, contraste AA en texto y navegación con teclado en menús y diálogos
+- [~] 2.7 Responsive: la barra y la cuadrícula funcionan en móvil. El editor puede pedir pantalla grande
+
+## Resultado parcial (2026-11-27)
+- Tokens en `src/app/globals.css` (`@theme` de Tailwind 4): canvas `#dad1c3`, surface, ink `#222423`, acentos pink/blue/green/orange; radios card 12px, control 6px y panel 18px
+- `AppShell` (`src/components/app-shell.tsx`): barra flotante con "Menú [+]", logo centrado y "Cuenta" con inicial; panel de navegación con secciones "Pronto"
+- `/sign-in` con panel oscuro de tarjetas flotantes y la tarjeta del formulario
+- Revisado en Chrome a 1457px. Falta revisar en móvil (2.7) y hacer `/dev/ui` (2.5)
 
 ## Listo cuando
 `/dev/ui` muestra todos los componentes con el estilo acordado, y el shell se usa en las pantallas de las metas 1 y 3.
