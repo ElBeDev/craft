@@ -47,6 +47,7 @@
   - GPU: primera vez = descarga de 98 MB + carga; después ≈1.7 s.
   - Procesador (forzado): ≈12–18 s.
 - **Licencia:** MIT (copyright ZhengPeng y Studio Ludens). El modelo se descarga de Hugging Face en el navegador; no se redistribuye en el repo.
+- **Producción:** probado en Chrome en https://craft-delta-nine.vercel.app (≈8 s la primera vez, incluida la descarga del modelo); logs sin errores. Commit `5f38674`.
 - Las pruebas dejaron imágenes «…-sin-fondo.png» en las Subidas de `demo`; el diseño se dejó como estaba (⌘Z).
 
 ## Listo cuando
