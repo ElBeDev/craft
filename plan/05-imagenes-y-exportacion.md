@@ -21,12 +21,36 @@
 - **Miniatura:** PNG de unos 400 px generado en el cliente tras guardar (como mucho cada 15 s y al salir). Se sube con una Server Action (unos 50 KB, debajo del límite de 4.5 MB).
 
 ## Tareas
-- [ ] 5.1 Provisionar Vercel Blob (seguir la skill `vercel-storage`) y subir directamente desde el cliente, porque las funciones aceptan como máximo 4.5 MB por petición
-- [ ] 5.2 Tabla `uploads` (`userId`, url, tipo, tamaño, medidas). Panel "Subidas" en el editor
-- [ ] 5.3 Insertar, recortar y reemplazar imágenes; transparencia y filtros básicos
-- [ ] 5.4 Exportar PNG (con opción de fondo transparente), JPG con calidad ajustable y PDF
-- [ ] 5.5 Generar la miniatura al guardar y mostrarla en "Mis diseños"
-- [ ] 5.6 Validar el tipo y el tamaño de las subidas, y que cada usuario solo vea las suyas
+- [x] 5.1 Provisionar Vercel Blob (seguir la skill `vercel-storage`) y subir directamente desde el cliente, porque las funciones aceptan como máximo 4.5 MB por petición
+- [x] 5.2 Tabla `uploads` (`userId`, url, tipo, tamaño, medidas). Panel "Subidas" en el editor
+- [x] 5.3 Insertar, recortar y reemplazar imágenes; transparencia y filtros básicos
+- [x] 5.4 Exportar PNG (con opción de fondo transparente), JPG con calidad ajustable y PDF
+- [x] 5.5 Generar la miniatura al guardar y mostrarla en "Mis diseños"
+- [x] 5.6 Validar el tipo y el tamaño de las subidas, y que cada usuario solo vea las suyas
+
+## Resultado (2026-11-27) ✅
+- Migración `drizzle/0002_uploads.sql`. Archivos nuevos:
+  - `src/app/api/upload`, `src/app/api/files/[...path]`
+  - `src/server/upload-actions.ts`
+  - `src/editor/uploads.ts`, `src/editor/canvas/image-node.tsx`
+  - `src/editor/ui/{uploads-panel,crop-dialog,export-menu}.tsx`, `src/editor/use-thumbnail.ts`
+- **Probado en Chrome (local):**
+  - Subir un PNG de prueba (1200×800) → aparece en Subidas, servido por `/api/files`.
+  - Insertar con clic (centrado, al 60 % de la página).
+  - Recortar a 1:1 → 800×800 de la imagen original, sin deformar.
+  - Blanco y negro (y quitarlo).
+  - Exportar PNG 2× → 2160×2160; la vista previa coincide y no incluye los controles de selección.
+  - PDF → página de 810×810 pt (1080 px a 96 ppp), 78 KB.
+  - Al volver a Mis diseños, la tarjeta muestra la miniatura.
+- **Producción:**
+  - Sin sesión: subir → 307 (al inicio de sesión) y archivo → 401.
+  - Miniatura e imagen propias → 200.
+  - Ruta de otro usuario o con `..` → 404.
+  - Token de subida para otra carpeta → 400 "Ruta no permitida".
+- **Notas:**
+  - El PDF de la prueba se descargó de verdad en ~/Downloads ("Promo de prueba.pdf"), porque jspdf descarga sin pasar por `a.click()`.
+  - La imagen de prueba quedó en Blob y en las subidas de `demo`.
+  - No se probaron: reemplazar desde el panel ni soltar archivos sobre el lienzo (el código está, sin prueba manual).
 
 ## Listo cuando
 Se sube una foto, se usa en un diseño, se exporta a PNG y a PDF, y la tarjeta del dashboard muestra la miniatura.

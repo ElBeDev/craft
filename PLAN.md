@@ -30,7 +30,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | 2 | Sistema visual y estructura de la app | [plan/02-sistema-visual.md](plan/02-sistema-visual.md) | 🟡 Casi; faltan `/dev/ui`, revisar en móvil y comparar tipografía |
 | 3 | Mis diseños (panel principal) | [plan/03-mis-disenos.md](plan/03-mis-disenos.md) | ✅ Hecha — **Hito 1 alcanzado** |
 | 4 | Editor (4A núcleo → 4E pulido) | [plan/04-editor.md](plan/04-editor.md) · [investigación](plan/04-editor-investigacion.md) | 🟡 4A–4D ✅ · 4E parcial (falta la prueba de rendimiento) |
-| 5 | Imágenes y exportación | [plan/05-imagenes-y-exportacion.md](plan/05-imagenes-y-exportacion.md) | ⚪ Pendiente |
+| 5 | Imágenes y exportación | [plan/05-imagenes-y-exportacion.md](plan/05-imagenes-y-exportacion.md) | ✅ Hecha |
 | 6 | Más adelante: plantillas, marca, IA, presentaciones | [plan/06-mas-adelante.md](plan/06-mas-adelante.md) | ⚪ Pendiente |
 
 **Orden:** 0 → 1 y 2 en paralelo (la autenticación ya usa el sistema visual) → 3 → 4 → 5 → 6.
@@ -48,6 +48,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | Producción | https://craft-delta-nine.vercel.app | `curl` → HTTP 200 |
 | Proyecto Vercel | `craft` en el equipo Hobby `bernardps-projects-7a5c462a`, conectado a GitHub | `vercel link` |
 | Usuarios | `demo` (de muestra). Comandos: `npm run user:create / user:list / user:password / user:delete` | `npm run user:list` |
+| Archivos | Blob privado `craft-uploads` (iad1), `BLOB_READ_WRITE_TOKEN` en los 3 entornos | `vercel storage status` |
 | Base de datos | Neon `craft-db` (`DATABASE_URL` en los 3 entornos) | `vercel env ls` |
 | Node / npm | Node 26.3.1, npm 11.16.0 (sin pnpm ni `gh`) | `node -v`, `npm -v` |
 | Vercel CLI | 68.0.0, sesión `elbedev` | `vercel whoami` |
@@ -67,7 +68,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | ORM | **Drizzle ORM** | Esquema tipado; Better Auth tiene adaptador |
 | Autenticación | **Better Auth 1.7** (usuario + contraseña) | Usuarios, sesiones y diseños en la misma base; sin otro proveedor |
 | Quién entra | **Sin registro.** Solo 2 usuarios creados por script, con usuario y contraseña (plugin `username`); de muestra, `demo` | Decisión del usuario 2026-11-27: sin correos |
-| Archivos subidos | **Vercel Blob** (meta 5) | Imágenes dentro de los diseños |
+| Archivos subidos | **Vercel Blob privado** `craft-uploads` + ruta `/api/files` con sesión | Imágenes personales; mismo origen para exportar sin CORS |
 | Runtime | Node.js (Fluid Compute), sin `edge` | Edge está deprecado en Vercel |
 | Paquetes | npm | Es el instalado |
 
@@ -81,6 +82,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | Fecha | Qué se hizo | Verificación |
 |---|---|---|
+| 2026-11-27 | Meta 5: Blob privado, subidas, imagen con recorte y ajustes, exportar PNG/JPG/PDF, miniaturas. Commit `3dae03b` | Chrome local (flujo completo); producción con `curl`: aislamiento de archivos y token de subida |
 | 2026-11-27 | Meta 4D: guías magnéticas, grupos (entrar y salir), capas en árbol con reordenar y renombrar, menú contextual; 4E: `prefers-reduced-motion` y guarda de `localStorage` en el servidor | Chrome local: snap al centro exacto, agrupar y desagrupar, menú, renombrar, empujar y deshacer, copiar y pegar; reordenar con eventos simulados |
 | 2026-11-27 | Meta 4A (núcleo: Konva, historial, zoom y paneo, selección, transformador, herramientas, texto en el lugar, autoguardado, atajos) y 4B (barra contextual, panel Posición, selector de color, orden, alinear y distribuir) | Build ✓, lint ✓; flujo completo en Chrome local; persistencia tras recargar |
 | 2026-11-27 | Investigación de editores (Canva, Figma, Express, Kittl, Penpot, Polotno, Photopea, tldraw) y de repos de GitHub; meta 4 replanteada en etapas 4A–4E. Polotno descartado por licencia comercial | Licencias leídas de `LICENSE` y npm; peers de react-konva = React ^19.3.0 |
