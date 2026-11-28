@@ -62,12 +62,35 @@ export type LineEl = Base & {
   dash: boolean;
 };
 
+export type ImageFilters = {
+  brightness: number; // -100..100
+  contrast: number; // -100..100
+  saturation: number; // -100..100
+  blur: number; // 0..40
+  grayscale: boolean;
+};
+
+export type ImageEl = Base & {
+  type: "image";
+  /** Ruta propia: /api/files/uploads/<userId>/<archivo> */
+  src: string;
+  width: number;
+  height: number;
+  naturalWidth: number;
+  naturalHeight: number;
+  /** Recorte en px de la imagen original. */
+  crop?: { x: number; y: number; width: number; height: number };
+  filters?: ImageFilters;
+};
+
+export const NO_FILTERS: ImageFilters = { brightness: 0, contrast: 0, saturation: 0, blur: 0, grayscale: false };
+
 export type GroupEl = Base & {
   type: "group";
   children: Element[];
 };
 
-export type Element = TextEl | RectEl | EllipseEl | LineEl | GroupEl;
+export type Element = TextEl | RectEl | EllipseEl | LineEl | ImageEl | GroupEl;
 export type ElementType = Element["type"];
 
 export type DesignData = {
@@ -88,6 +111,8 @@ const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFin
 const isStr = (v: unknown, max = 5000): v is string => typeof v === "string" && v.length <= max;
 const isColor = (v: unknown): v is string => typeof v === "string" && /^(#[0-9a-f]{3,8}|transparent)$/i.test(v);
 const isBool = (v: unknown): v is boolean => typeof v === "boolean";
+/** Solo imágenes servidas por nuestra ruta de archivos. */
+export const IMAGE_SRC = /^\/api\/files\/uploads\/[A-Za-z0-9_-]{1,64}\/[A-Za-z0-9._-]{1,200}$/;
 
 function checkBase(e: Record<string, unknown>) {
   return (
@@ -120,6 +145,15 @@ function checkElement(e: unknown, depth: number, count: { n: number }): e is Ele
       return isNum(o.width) && isNum(o.height) && isColor(o.fill) && isColor(o.stroke) && isNum(o.strokeWidth);
     case "line":
       return Array.isArray(o.points) && o.points.length >= 4 && o.points.length <= 1000 && o.points.every(isNum) && isColor(o.stroke) && isNum(o.strokeWidth) && isBool(o.dash);
+    case "image": {
+      const c = o.crop as Record<string, unknown> | undefined;
+      const f = o.filters as Record<string, unknown> | undefined;
+      return (
+        typeof o.src === "string" && IMAGE_SRC.test(o.src) && isNum(o.width) && isNum(o.height) && isNum(o.naturalWidth) && isNum(o.naturalHeight) &&
+        (c === undefined || (isNum(c.x) && isNum(c.y) && isNum(c.width) && isNum(c.height))) &&
+        (f === undefined || (isNum(f.brightness) && isNum(f.contrast) && isNum(f.saturation) && isNum(f.blur) && isBool(f.grayscale)))
+      );
+    }
     case "group":
       return Array.isArray(o.children) && o.children.every((c) => checkElement(c, depth + 1, count));
     default:
@@ -233,6 +267,7 @@ export const TYPE_LABEL: Record<ElementType, string> = {
   rect: "Rectángulo",
   ellipse: "Elipse",
   line: "Línea",
+  image: "Imagen",
   group: "Grupo",
 };
 

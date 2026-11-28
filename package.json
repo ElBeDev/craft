@@ -18,8 +18,10 @@
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.28",
     "@neondatabase/serverless": "^1.2.2",
+    "@vercel/blob": "^2.9.0",
     "better-auth": "^1.7.28",
     "drizzle-orm": "^0.45.4",
+    "jspdf": "^4.2.1",
     "konva": "^10.11.0",
     "lucide-react": "^1.82.0",
     "nanoid": "^6.0.2",

@@ -30,3 +30,23 @@ export const designs = pgTable(
   },
   (t) => [index("designs_user_updated_idx").on(t.userId, t.updatedAt)],
 );
+
+// Meta 5: imágenes subidas por cada usuario (los archivos viven en Vercel Blob, privado).
+export const uploads = pgTable(
+  "uploads",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Ruta en Blob: uploads/<userId>/<archivo> */
+    pathname: text("pathname").notNull().unique(),
+    name: text("name").notNull(),
+    contentType: text("content_type").notNull(),
+    size: integer("size").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("uploads_user_created_idx").on(t.userId, t.createdAt)],
+);

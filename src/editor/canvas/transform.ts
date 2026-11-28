@@ -8,6 +8,7 @@ function scaleElement(e: Element, sx: number, sy: number): Element {
   switch (e.type) {
     case "rect":
     case "ellipse":
+    case "image":
       return { ...e, width: Math.max(1, r(e.width * sx)), height: Math.max(1, r(e.height * sy)) };
     case "line":
       return { ...e, points: e.points.map((v, i) => r(i % 2 === 0 ? v * sx : v * sy)) };

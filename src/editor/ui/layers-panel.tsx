@@ -1,12 +1,12 @@
 "use client";
 
-import { ChevronRight, Circle, Eye, EyeOff, Folder, GripVertical, Lock, LockOpen, Minus, Square, Type } from "lucide-react";
+import { ChevronRight, Circle, Eye, EyeOff, Folder, GripVertical, Image as ImageIcon, Lock, LockOpen, Minus, Square, Type } from "lucide-react";
 import { useState, type DragEvent } from "react";
 import { cn } from "@/lib/cn";
 import { elementLabel, type Element } from "../model";
 import { useEditor, useEditorStoreApi } from "../store";
 
-const ICON: Record<Element["type"], typeof Type> = { text: Type, rect: Square, ellipse: Circle, line: Minus, group: Folder };
+const ICON: Record<Element["type"], typeof Type> = { text: Type, rect: Square, ellipse: Circle, line: Minus, image: ImageIcon, group: Folder };
 const DRAG = "application/x-craft-layer";
 
 /**

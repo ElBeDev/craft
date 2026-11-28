@@ -3,6 +3,7 @@
 import type Konva from "konva";
 import { Ellipse, Group, Line, Rect, Text } from "react-konva";
 import type { Element } from "../model";
+import { ImageNode } from "./image-node";
 
 type Handlers = {
   onPointerDown?: (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => void;
@@ -112,6 +113,8 @@ export function ElementNode({
           letterSpacing={el.letterSpacing}
         />
       );
+    case "image":
+      return <ImageNode el={el} common={common} />;
     case "group":
       return (
         <Group {...common}>

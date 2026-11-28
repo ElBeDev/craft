@@ -17,7 +17,9 @@ import { ContextToolbar } from "@/editor/ui/context-toolbar";
 import { PositionPanel } from "@/editor/ui/position-panel";
 import { ShortcutsDialog } from "@/editor/ui/shortcuts-dialog";
 import { SidePanel, type PanelKey } from "@/editor/ui/side-panel";
+import { ExportMenu } from "@/editor/ui/export-menu";
 import { useAutosave, type SaveStatus } from "@/editor/use-autosave";
+import { useThumbnail } from "@/editor/use-thumbnail";
 import { useShortcuts } from "@/editor/use-shortcuts";
 import { cn } from "@/lib/cn";
 import { kindColor, kindLabel } from "@/lib/formats";
@@ -30,9 +32,10 @@ type Props = {
   design: { id: string; title: string; kind: string; width: number; height: number; updatedAt: string; data: DesignData };
 };
 
-export function EditorShell({ design }: Props) {
-  const [store] = useState(() => createEditorStore({ designId: design.id, width: design.width, height: design.height, doc: design.data }));
+export function EditorShell({ design, userId }: Props & { userId: string }) {
+  const [store] = useState(() => createEditorStore({ designId: design.id, userId, width: design.width, height: design.height, doc: design.data }));
   const status = useAutosave(store);
+  useThumbnail(store, status);
   const [panel, setPanel] = useState<PanelKey | null>("text");
   const [helpOpen, setHelpOpen] = useState(false);
   const [positionOpen, setPositionOpen] = useState(false);
@@ -49,7 +52,7 @@ export function EditorShell({ design }: Props) {
           <main className="relative min-w-0 flex-1 overflow-hidden rounded-panel" aria-label="Lienzo">
             <EditorCanvas onEditText={(id) => store.getState().setEditingText(id)} />
             <TextEditor />
-            <ContextToolbar positionOpen={positionOpen} onTogglePosition={() => setPositionOpen((o) => !o)} />
+            <ContextToolbar positionOpen={positionOpen} onTogglePosition={() => setPositionOpen((o) => !o)} onOpenUploads={() => setPanel("uploads")} />
             <EmptyHint />
             <BottomBar onShowHelp={() => setHelpOpen(true)} />
           </main>
@@ -112,7 +115,12 @@ function TopBar({ design, status }: { design: Props["design"]; status: SaveStatu
 
   return (
     <header className="surface relative z-10 m-2.5 flex h-12 shrink-0 items-center gap-1 px-2">
-      <Link href="/dashboard" className={buttonClasses({ variant: "ghost", size: "sm" })}>
+      <Link
+        href="/dashboard"
+        // Antes de salir, actualiza la miniatura del diseño.
+        onClick={() => window.dispatchEvent(new Event("craft:leave-editor"))}
+        className={buttonClasses({ variant: "ghost", size: "sm" })}
+      >
         <span aria-hidden>←</span> <span className="hidden sm:inline">Mis diseños</span>
       </Link>
       <span aria-hidden className="mx-1 h-5 w-px bg-line" />
@@ -153,9 +161,7 @@ function TopBar({ design, status }: { design: Props["design"]; status: SaveStatu
         <Tag color={kindColor(design.kind)} className="hidden lg:inline-flex">
           {kindLabel(design.kind)} · {design.width}×{design.height}
         </Tag>
-        <button type="button" disabled title="Llega en la meta 5" className={buttonClasses({ size: "sm" })}>
-          Exportar
-        </button>
+        <ExportMenu title={title} kind={design.kind} />
       </div>
     </header>
   );

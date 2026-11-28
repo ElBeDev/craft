@@ -1,10 +1,54 @@
 "use client";
 
-import { makeEllipse, makeLine, makeRect, makeText, TEXT_PRESETS, type Element } from "./model";
+import { makeEllipse, makeLine, makeRect, makeText, NO_FILTERS, TEXT_PRESETS, type Element, type ImageEl } from "./model";
 import { newId, type EditorState } from "./store";
 
 /** Clave del arrastre desde los paneles al lienzo. */
 export const DND_TYPE = "application/x-craft-item";
+/** Arrastre de una imagen del panel Subidas (JSON de UploadItem). */
+export const DND_UPLOAD = "application/x-craft-upload";
+
+export type ImageSource = { src: string; width: number; height: number };
+
+/** Imagen nueva centrada en `at`, ocupando como mucho el 60 % de la página. */
+export function makeImage(img: ImageSource, at: { x: number; y: number }, page: { width: number; height: number }): ImageEl {
+  const k = Math.min(1, (page.width * 0.6) / img.width, (page.height * 0.6) / img.height);
+  const width = Math.round(img.width * k);
+  const height = Math.round(img.height * k);
+  return {
+    id: newId(),
+    type: "image",
+    src: img.src,
+    x: Math.round(at.x - width / 2),
+    y: Math.round(at.y - height / 2),
+    width,
+    height,
+    naturalWidth: img.width,
+    naturalHeight: img.height,
+    rotation: 0,
+    opacity: 1,
+  };
+}
+
+/**
+ * Inserta una imagen; si hay una marcada para reemplazar, cambia su archivo
+ * conservando la caja (recorta al centro para llenar sin deformar).
+ */
+export function placeImage(s: EditorState, img: ImageSource, at?: { x: number; y: number }) {
+  const target = s.replaceImageId ? s.doc.elements.find((e) => e.id === s.replaceImageId) : undefined;
+  if (target?.type === "image") {
+    const boxRatio = target.width / target.height;
+    const imgRatio = img.width / img.height;
+    const crop =
+      imgRatio > boxRatio
+        ? { width: img.height * boxRatio, height: img.height, x: (img.width - img.height * boxRatio) / 2, y: 0 }
+        : { width: img.width, height: img.width / boxRatio, x: 0, y: (img.height - img.width / boxRatio) / 2 };
+    s.updateElements([target.id], () => ({ src: img.src, naturalWidth: img.width, naturalHeight: img.height, crop, filters: NO_FILTERS }));
+    s.select([target.id]);
+    return;
+  }
+  s.addElements([makeImage(img, at ?? viewCenter(s), s.page)]);
+}
 
 export type InsertKey =
   | "heading"

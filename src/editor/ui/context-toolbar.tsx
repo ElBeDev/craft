@@ -22,12 +22,16 @@ import {
   Underline,
   Spline,
   BetweenHorizontalStart,
+  Crop,
+  RefreshCw,
+  SlidersHorizontal,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/cn";
 import { FONTS } from "../fonts";
-import { findElement, type Element, type TextEl } from "../model";
+import { findElement, NO_FILTERS, type Element, type ImageEl, type TextEl } from "../model";
+import { CropDialog } from "./crop-dialog";
 import { useEditor, useEditorStoreApi } from "../store";
 import { ColorPicker } from "./color-picker";
 
@@ -38,7 +42,15 @@ const Sep = () => <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line" /
  * Barra contextual fija sobre el lienzo (patrón Canva): cambia según la
  * selección y nunca tapa el diseño.
  */
-export function ContextToolbar({ positionOpen, onTogglePosition }: { positionOpen: boolean; onTogglePosition: () => void }) {
+export function ContextToolbar({
+  positionOpen,
+  onTogglePosition,
+  onOpenUploads,
+}: {
+  positionOpen: boolean;
+  onTogglePosition: () => void;
+  onOpenUploads: () => void;
+}) {
   const store = useEditorStoreApi();
   const selectedIds = useEditor((s) => s.selectedIds);
   const doc = useEditor((s) => s.doc);
@@ -54,6 +66,8 @@ export function ContextToolbar({ positionOpen, onTogglePosition }: { positionOpe
   const fillable = selected.filter((e) => e.type === "rect" || e.type === "ellipse" || e.type === "text");
   const strokable = selected.filter((e) => e.type === "rect" || e.type === "ellipse" || e.type === "line");
   const first = selected[0];
+  const cropId = useEditor((s) => s.cropImageId);
+  const cropEl = cropId ? (findElement(doc.elements, cropId) as ImageEl | undefined) : undefined;
 
   return (
     <div
@@ -72,6 +86,18 @@ export function ContextToolbar({ positionOpen, onTogglePosition }: { positionOpe
         <>
           {allText && <TextControls texts={texts} set={set} update={update} />}
 
+          {selected.length === 1 && first.type === "image" && (
+            <ImageControls
+              el={first}
+              set={set}
+              onCrop={() => store.setState({ cropImageId: first.id })}
+              onReplace={() => {
+                store.setState({ replaceImageId: first.id });
+                onOpenUploads();
+              }}
+            />
+          )}
+
           {fillable.length > 0 && !allText && (
             <ColorPicker label="Relleno" value={"fill" in fillable[0] ? fillable[0].fill : "#000000"} allowNone onChange={(c) => set({ fill: c } as Partial<Element>, "fill")} />
           )}
@@ -86,7 +112,7 @@ export function ContextToolbar({ positionOpen, onTogglePosition }: { positionOpe
             </Popover>
           )}
 
-          {(allText || fillable.length > 0 || strokable.length > 0) && <Sep />}
+          {(allText || fillable.length > 0 || strokable.length > 0 || (selected.length === 1 && first.type === "image")) && <Sep />}
           <Popover label="Transparencia" triggerClassName={iconBtn} trigger={<Blend size={17} />} className="w-60">
             <Slider label="Opacidad" min={0} max={100} suffix="%" value={Math.round((first?.opacity ?? 1) * 100)} onChange={(v) => set({ opacity: v / 100 }, "opacity")} />
           </Popover>
@@ -117,7 +143,39 @@ export function ContextToolbar({ positionOpen, onTogglePosition }: { positionOpe
       >
         <PanelRight size={16} /> Posición
       </button>
+      {cropEl?.type === "image" && <CropDialog el={cropEl} open onClose={() => store.setState({ cropImageId: null })} />}
     </div>
+  );
+}
+
+function ImageControls({ el, set, onCrop, onReplace }: { el: ImageEl; set: (patch: Partial<Element>, key?: string) => void; onCrop: () => void; onReplace: () => void }) {
+  const f = el.filters ?? NO_FILTERS;
+  const setF = (patch: Partial<typeof f>, key: string) => set({ filters: { ...f, ...patch } } as Partial<Element>, key);
+  const touched = JSON.stringify(f) !== JSON.stringify(NO_FILTERS);
+  return (
+    <>
+      <button type="button" className={cn(iconBtn, "px-2 text-xs font-medium")} onClick={onCrop} title="Recortar (doble clic en la imagen)">
+        <Crop size={16} /> Recortar
+      </button>
+      <button type="button" className={cn(iconBtn, "px-2 text-xs font-medium")} onClick={onReplace} title="Reemplazar desde Subidas">
+        <RefreshCw size={15} /> Reemplazar
+      </button>
+      <Popover label="Ajustes de imagen" triggerClassName={cn(iconBtn, "px-2 text-xs font-medium", touched && "text-blue")} trigger={<><SlidersHorizontal size={16} /> Ajustes</>} className="w-64">
+        <div className="flex flex-col gap-4">
+          <Slider label="Brillo" min={-100} max={100} value={f.brightness} onChange={(v) => setF({ brightness: v }, "brightness")} />
+          <Slider label="Contraste" min={-100} max={100} value={f.contrast} onChange={(v) => setF({ contrast: v }, "contrast")} />
+          <Slider label="Saturación" min={-100} max={100} value={f.saturation} onChange={(v) => setF({ saturation: v }, "saturation")} />
+          <Slider label="Desenfoque" min={0} max={40} value={f.blur} onChange={(v) => setF({ blur: v }, "blur")} />
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={f.grayscale} onChange={(e) => setF({ grayscale: e.target.checked }, "grayscale")} className="size-4 accent-ink" />
+            Blanco y negro
+          </label>
+          <button type="button" disabled={!touched} onClick={() => set({ filters: NO_FILTERS } as Partial<Element>)} className="h-8 rounded-control bg-surface-muted text-sm font-medium hover:bg-surface-sunken disabled:opacity-40">
+            Restablecer
+          </button>
+        </div>
+      </Popover>
+    </>
   );
 }
 

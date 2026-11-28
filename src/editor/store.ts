@@ -22,8 +22,11 @@ const HISTORY_LIMIT = 200;
 /** Cambios con la misma clave en este intervalo cuentan como un solo paso (p. ej. empujar con flechas). */
 const MERGE_WINDOW_MS = 800;
 
+export type ExportOptions = { mime: "image/png" | "image/jpeg"; pixelRatio: number; transparent?: boolean; quality?: number };
+
 export type EditorState = {
   designId: string;
+  userId: string;
   page: { width: number; height: number };
   doc: DesignData;
   /** Se incrementa con cada cambio del documento; el autoguardado lo observa. */
@@ -39,6 +42,12 @@ export type EditorState = {
   clipboard: Element[];
   /** El lienzo registra aquí cómo medir un elemento (caja visible, con rotación). */
   measure: ((id: string) => Rect | null) | null;
+  /** El lienzo registra cómo exportar la página como imagen (data URL). */
+  exportPage: ((opts: ExportOptions) => string | null) | null;
+  /** Si hay una imagen marcada para reemplazar desde el panel Subidas. */
+  replaceImageId: string | null;
+  /** Imagen con el diálogo de recorte abierto. */
+  cropImageId: string | null;
   /** Menú contextual abierto (coordenadas de pantalla). */
   contextMenu: { x: number; y: number } | null;
   /** Texto que se está editando en el lugar (textarea encima del lienzo). */
@@ -84,7 +93,7 @@ export const MAX_ZOOM = 8;
 const clampZoom = (s: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, s));
 export const newId = () => nanoid(10);
 
-export function createEditorStore(init: { designId: string; width: number; height: number; doc: DesignData }) {
+export function createEditorStore(init: { designId: string; userId: string; width: number; height: number; doc: DesignData }) {
   return createStore<EditorState>()((set, get) => {
     const commit = (next: DesignData, mergeKey?: string) => {
       const { doc, past, lastMerge } = get();
@@ -110,6 +119,10 @@ export function createEditorStore(init: { designId: string; width: number; heigh
 
     return {
       designId: init.designId,
+      userId: init.userId,
+      exportPage: null,
+      replaceImageId: null,
+      cropImageId: null,
       page: { width: init.width, height: init.height },
       doc: init.doc,
       revision: 0,

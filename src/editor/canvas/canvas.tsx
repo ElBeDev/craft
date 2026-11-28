@@ -4,7 +4,9 @@ import Konva from "konva";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Group, Layer, Line, Rect, Stage, Transformer } from "react-konva";
 import { getFontsVersion, subscribeFonts } from "../fonts";
-import { DND_TYPE, insertItem, type InsertKey } from "../insert";
+import { DND_TYPE, DND_UPLOAD, insertItem, placeImage, type InsertKey } from "../insert";
+import { ACCEPTED_IMAGES, uploadImage } from "../uploads";
+import { toast } from "@/components/ui/toast";
 import { findElement, makeEllipse, makeLine, makeRect, makeText, type Element } from "../model";
 import { newId, useEditor, useEditorStoreApi } from "../store";
 import { ElementNode } from "./element-node";
@@ -65,6 +67,39 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
     return () => store.setState({ measure: null });
   }, [store]);
 
+  // Registra la exportación: renderiza solo la página, sin controles de selección.
+  useEffect(() => {
+    store.setState({
+      exportPage: ({ mime, pixelRatio, transparent, quality }) => {
+        const stage = stageRef.current;
+        if (!stage) return null;
+        const { page, view } = store.getState();
+        const ui = stage.getLayers()[1];
+        const bg = stage.findOne<Konva.Rect>(".page-bg");
+        ui?.hide();
+        const shadow = bg?.shadowEnabled();
+        bg?.shadowEnabled(false);
+        if (transparent) bg?.hide();
+        try {
+          return stage.toDataURL({
+            x: view.x,
+            y: view.y,
+            width: page.width * view.scale,
+            height: page.height * view.scale,
+            pixelRatio: pixelRatio / view.scale,
+            mimeType: mime,
+            quality,
+          });
+        } finally {
+          ui?.show();
+          bg?.show();
+          bg?.shadowEnabled(shadow ?? true);
+        }
+      },
+    });
+    return () => store.setState({ exportPage: null });
+  }, [store]);
+
   // Espacio mantenido = mano temporal.
   useEffect(() => {
     const isTyping = () => {
@@ -102,6 +137,7 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
   const selected = selectedIds.map((id) => findElement(doc.elements, id)).filter((e): e is Element => !!e);
   const onlyText = selected.length > 0 && selected.every((e) => e.type === "text");
   const onlyLine = selected.length === 1 && selected[0].type === "line";
+  const onlyImage = selected.length > 0 && selected.every((e) => e.type === "image");
 
   // ---------- selección y arrastre ----------
 
@@ -143,6 +179,7 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
       const s = store.getState();
       const el = findElement(s.doc.elements, e.currentTarget.id());
       if (el?.type === "text") onEditText?.(el.id);
+      if (el?.type === "image") store.setState({ cropImageId: el.id });
       if (el?.type === "group") {
         // Entrar al grupo: selecciona el hijo directo bajo el cursor.
         let n: Konva.Node | null = e.target;
@@ -428,20 +465,35 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
       className="absolute inset-0 overflow-hidden"
       style={{ cursor }}
       onDragOver={(e) => {
-        if (e.dataTransfer.types.includes(DND_TYPE)) {
+        if (e.dataTransfer.types.includes(DND_TYPE) || e.dataTransfer.types.includes(DND_UPLOAD) || e.dataTransfer.types.includes("Files")) {
           e.preventDefault();
           e.dataTransfer.dropEffect = "copy";
         }
       }}
-      onDrop={(e) => {
-        const key = e.dataTransfer.getData(DND_TYPE) as InsertKey;
+      onDrop={async (e) => {
         const stage = stageRef.current;
-        if (!key || !stage) return;
+        if (!stage) return;
         e.preventDefault();
         // Coloca el elemento donde se soltó.
         stage.setPointersPositions(e.nativeEvent);
-        const p = stage.getRelativePointerPosition();
-        insertItem(store.getState(), key, p ?? undefined);
+        const p = stage.getRelativePointerPosition() ?? undefined;
+        const key = e.dataTransfer.getData(DND_TYPE) as InsertKey;
+        if (key) return insertItem(store.getState(), key, p);
+        const upload = e.dataTransfer.getData(DND_UPLOAD);
+        if (upload) return placeImage({ ...store.getState(), replaceImageId: null }, JSON.parse(upload), p);
+        // Archivos desde la computadora: se suben y se insertan donde se soltaron.
+        const files = [...e.dataTransfer.files].filter((f) => ACCEPTED_IMAGES.includes(f.type));
+        if (!files.length) return toast("Solo se pueden soltar imágenes PNG, JPG, WEBP o GIF.", "error");
+        toast(files.length === 1 ? "Subiendo imagen…" : `Subiendo ${files.length} imágenes…`);
+        for (const [i, file] of files.entries()) {
+          try {
+            const item = await uploadImage(file, store.getState().userId);
+            const at = p ? { x: p.x + i * 30, y: p.y + i * 30 } : undefined;
+            placeImage({ ...store.getState(), replaceImageId: null }, item, at);
+          } catch (err) {
+            toast(err instanceof Error ? err.message : "No se pudo subir la imagen.", "error");
+          }
+        }
       }}
     >
       {viewport.width > 0 && (
@@ -501,7 +553,7 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
               rotateEnabled
               flipEnabled={false}
               ignoreStroke
-              keepRatio={onlyText}
+              keepRatio={onlyText || onlyImage}
               enabledAnchors={
                 onlyLine
                   ? ["middle-left", "middle-right"]
