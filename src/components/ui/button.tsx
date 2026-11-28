@@ -5,7 +5,7 @@ type Variant = "primary" | "outline" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-black",
+  primary: "bg-ink text-on-ink hover:bg-ink-strong",
   outline: "border border-line-strong bg-surface text-ink hover:bg-surface-muted",
   ghost: "text-ink hover:bg-surface-muted",
   danger: "bg-danger text-white hover:brightness-95",
@@ -67,7 +67,7 @@ export function Button({
           aria-hidden
           className={cn(
             "ml-3 flex h-full items-center border-l px-3",
-            variant === "primary" ? "border-white/15" : "border-line",
+            variant === "primary" ? "border-on-ink/15" : "border-line",
           )}
         >
           <EnterIcon />

@@ -78,7 +78,7 @@ export function ExportMenu({ title, kind }: { title: string; kind: string }) {
     }
   }
 
-  const chip = (active: boolean) => cn("h-8 flex-1 rounded-control text-sm font-medium", active ? "bg-ink text-white" : "bg-surface-muted hover:bg-surface-sunken");
+  const chip = (active: boolean) => cn("h-8 flex-1 rounded-control text-sm font-medium", active ? "bg-ink text-on-ink" : "bg-surface-muted hover:bg-surface-sunken");
 
   return (
     <Popover label="Exportar" align="end" triggerClassName={buttonClasses({ size: "sm" })} trigger={<><Download size={15} /> Exportar</>} className="w-72">

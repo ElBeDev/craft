@@ -37,7 +37,7 @@ export function Toaster() {
           role={t.kind === "error" ? "alert" : "status"}
           className={cn(
             "pointer-events-auto flex items-center gap-3 rounded-card px-4 py-3 text-sm font-medium shadow-pop",
-            t.kind === "error" ? "bg-orange text-white" : "bg-ink text-white",
+            t.kind === "error" ? "bg-orange text-white" : "bg-ink text-on-ink",
           )}
         >
           <span aria-hidden className={cn("size-2 rounded-full", t.kind === "error" ? "bg-white" : "bg-green")} />

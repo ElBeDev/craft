@@ -32,7 +32,7 @@ export function SidePanel({ open, onOpen }: { open: PanelKey | null; onOpen: (k:
             onClick={() => onOpen(open === r.key ? null : r.key)}
             className={cn(
               "flex w-14 flex-col items-center gap-1 rounded-control py-2 text-2xs font-medium transition",
-              open === r.key ? "bg-ink text-white" : "text-ink-soft hover:bg-surface-muted hover:text-ink",
+              open === r.key ? "bg-ink text-on-ink" : "text-ink-soft hover:bg-surface-muted hover:text-ink",
             )}
           >
             {r.icon}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Card, Skeleton } from "@/components/ui/misc";
+import { ThemePicker } from "@/components/theme-picker";
 import { getCurrentUser } from "@/lib/session";
 import { NameForm, PasswordForm, SessionsForm } from "./forms";
 
@@ -21,6 +22,12 @@ export default function AccountPage() {
         <Suspense fallback={<Skeleton className="mt-5 h-[76px]" />}>
           <NameSection />
         </Suspense>
+      </Card>
+
+      <Card className="p-6 sm:p-8">
+        <h2 className="text-lg font-medium">Apariencia</h2>
+        <p className="mt-1 text-sm text-ink-soft">Se guarda en este dispositivo. «Sistema» sigue el modo claro u oscuro de tu equipo.</p>
+        <ThemePicker className="mt-5 max-w-sm" />
       </Card>
 
       <Card className="p-6 sm:p-8">

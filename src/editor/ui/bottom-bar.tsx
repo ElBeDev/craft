@@ -33,7 +33,7 @@ export function BottomBar({ onShowHelp }: { onShowHelp: () => void }) {
             title={`${t.label} (${t.key})`}
             aria-pressed={tool === t.tool}
             onClick={() => store.getState().setTool(t.tool)}
-            className={cn(btn, "size-9", tool === t.tool && "bg-ink text-white hover:bg-ink hover:text-white")}
+            className={cn(btn, "size-9", tool === t.tool && "bg-ink text-on-ink hover:bg-ink hover:text-on-ink")}
           >
             {t.icon}
           </button>

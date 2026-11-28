@@ -114,7 +114,7 @@ export function BrandEditor({ initial, userId }: { initial: BrandKit; userId: st
                   type="button"
                   aria-label={`Quitar ${c.name || c.hex}`}
                   onClick={() => update({ ...kit, colors: kit.colors.filter((_, j) => j !== i) })}
-                  className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-control bg-white/90 text-ink-soft opacity-0 shadow-float transition hover:text-danger focus:opacity-100 group-hover:opacity-100"
+                  className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-control bg-surface/90 text-ink-soft opacity-0 shadow-float transition hover:text-danger focus:opacity-100 group-hover:opacity-100"
                 >
                   <X size={14} />
                 </button>
@@ -186,7 +186,7 @@ export function BrandEditor({ initial, userId }: { initial: BrandKit; userId: st
                   type="button"
                   aria-label={`Quitar ${l.name}`}
                   onClick={() => update({ ...kit, logos: kit.logos.filter((x) => x.src !== l.src) })}
-                  className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-control bg-white/90 text-ink-soft opacity-0 shadow-float transition hover:text-danger focus:opacity-100 group-hover:opacity-100"
+                  className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-control bg-surface/90 text-ink-soft opacity-0 shadow-float transition hover:text-danger focus:opacity-100 group-hover:opacity-100"
                 >
                   <Trash2 size={14} />
                 </button>

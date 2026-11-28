@@ -41,7 +41,7 @@ export function PagesBar() {
         <button type="button" className={btn} aria-label="Agregar página" title="Agregar página después de esta" disabled={pages.length >= MAX_PAGES} onClick={() => s().addPage()}>
           <Plus size={16} />
         </button>
-        <button type="button" className={cn(btn, open && "bg-ink text-white hover:bg-ink hover:text-white")} aria-pressed={open} aria-label="Ver todas las páginas" title="Ver todas las páginas" onClick={() => setOpen((o) => !o)}>
+        <button type="button" className={cn(btn, open && "bg-ink text-on-ink hover:bg-ink hover:text-on-ink")} aria-pressed={open} aria-label="Ver todas las páginas" title="Ver todas las páginas" onClick={() => setOpen((o) => !o)}>
           <LayoutGrid size={16} />
         </button>
       </div>

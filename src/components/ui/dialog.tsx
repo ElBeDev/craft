@@ -35,7 +35,7 @@ export function Dialog({ open, onClose, title, description, children, className 
       }}
       aria-labelledby="dialog-title"
       className={cn(
-        "surface m-auto w-[min(440px,calc(100vw-24px))] p-0 shadow-pop backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]",
+        "surface m-auto w-[min(440px,calc(100vw-24px))] p-0 shadow-pop backdrop:bg-scrim backdrop:backdrop-blur-[2px]",
         className,
       )}
     >

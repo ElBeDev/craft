@@ -76,21 +76,21 @@ function ResizeForm({ onDone }: { onDone: () => void }) {
               onClick={() => setKind(k)}
               className={cn(
                 "flex flex-col items-center gap-2 rounded-card p-3 text-center transition disabled:opacity-40",
-                kind === k ? "bg-ink text-white" : "bg-surface-muted hover:bg-surface-sunken",
+                kind === k ? "bg-ink text-on-ink" : "bg-surface-muted hover:bg-surface-sunken",
               )}
             >
               <span className="flex h-14 items-center">
                 <span className={cn("rounded-[4px]", accentBg[f.color])} style={fitBox(f.width, f.height, 56, 52)} />
               </span>
               <span className="text-xs font-medium leading-tight">{f.label}</span>
-              <span className={cn("text-2xs", kind === k ? "text-white/70" : "text-ink-faint")}>{isCurrent ? "Actual" : f.size}</span>
+              <span className={cn("text-2xs", kind === k ? "text-on-ink/70" : "text-ink-faint")}>{isCurrent ? "Actual" : f.size}</span>
             </button>
           );
         })}
         <button
           type="button"
           onClick={() => setKind("custom")}
-          className={cn("flex flex-col items-center justify-center gap-1 rounded-card p-3 text-xs font-medium", kind === "custom" ? "bg-ink text-white" : "bg-surface-muted hover:bg-surface-sunken")}
+          className={cn("flex flex-col items-center justify-center gap-1 rounded-card p-3 text-xs font-medium", kind === "custom" ? "bg-ink text-on-ink" : "bg-surface-muted hover:bg-surface-sunken")}
         >
           [+]
           <span>Personalizado</span>

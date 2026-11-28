@@ -125,7 +125,7 @@ export function UploadsPanel() {
                 type="button"
                 aria-label={`Borrar ${it.name}`}
                 onClick={() => setToDelete(it)}
-                className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-control bg-white/90 text-ink-soft opacity-0 shadow-float transition hover:text-danger focus:opacity-100 group-hover:opacity-100"
+                className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-control bg-surface/90 text-ink-soft opacity-0 shadow-float transition hover:text-danger focus:opacity-100 group-hover:opacity-100"
               >
                 <Trash2 size={14} />
               </button>

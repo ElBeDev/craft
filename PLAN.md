@@ -38,6 +38,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | 10 | Redimensionar a otro formato | [plan/10-redimensionar.md](plan/10-redimensionar.md) | ✅ Hecha |
 | 11 | Quitar fondo (en el navegador) | [plan/11-quitar-fondo.md](plan/11-quitar-fondo.md) | ✅ Hecho |
 | 12 | Compartir por enlace de solo lectura | [plan/12-compartir.md](plan/12-compartir.md) | ✅ Hecha |
+| 13 | Modo oscuro | [plan/13-modo-oscuro.md](plan/13-modo-oscuro.md) | ✅ Hecha |
 
 **Orden:** 0 → 1 y 2 en paralelo (la autenticación ya usa el sistema visual) → 3 → 4 → 5 → 6.
 
@@ -88,6 +89,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | Fecha | Qué se hizo | Verificación |
 |---|---|---|
+| 2026-11-27 | Meta 13: modo oscuro (Sistema / Claro / Oscuro) con tokens redefinidos en `data-theme="dark"`, script en `<head>` sin destello y selector en el menú Cuenta y Mi cuenta | Chrome local: panel, editor, diálogos, plantillas y marca en oscuro; recarga sin errores de hidratación; Sistema sigue al sistema operativo |
 | 2026-11-27 | Meta 12: enlace de solo lectura (`designs.share_token`, migración 0006), visor público `/v/<token>` con Konva, imágenes por `/api/share` con 3 comprobaciones, botón Compartir en el editor | Chrome local (3 páginas idénticas; desactivar y reactivar); `curl` sin cookies: imagen propia 200, otra subida 404, `..` 404, enlace desactivado 404. Producción: mismas pruebas con `curl` y visor en Chrome; logs sin errores. Commit `291b674` |
 | 2026-11-27 | Meta 11: quitar fondo en el navegador (worker) con BiRefNet lite 512 px (MIT) en GPU → mismo modelo en WASM → MODNet. La versión de 1024 px no corre en la GPU de Apple (11 storage buffers; tope 10) ni en WASM (memoria) | Chrome local: imagen de prueba con círculo y cuadrado conservados; GPU ≈1.7 s, WASM forzado ≈15 s; errores de los motores descartados leídos en consola. Producción: funciona en Chrome (incluye la descarga del modelo), logs sin errores. Commit `5f38674` |
 | 2026-11-27 | Decisión del usuario: la IA con Claude (textos, "diséñalo por mí", revisar diseño) queda para después; quitar fondos con una herramienta existente. Orden siguiente: quitar fondo → compartir por enlace → modo oscuro → pendientes del editor | Conversación |

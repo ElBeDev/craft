@@ -36,12 +36,12 @@ async function RedirectIfSignedIn() {
   return null;
 }
 
-/** Panel visual: tarjetas flotantes sobre fondo oscuro, al estilo de la referencia. */
+/** Panel visual: tarjetas flotantes sobre fondo oscuro, al estilo de la referencia. Es igual en modo claro y oscuro (colores fijos). */
 function Showcase() {
   return (
     <section
       aria-hidden
-      className="relative hidden overflow-hidden rounded-panel bg-ink lg:block"
+      className="relative hidden overflow-hidden rounded-panel bg-night lg:block"
       style={{
         backgroundImage:
           "radial-gradient(60% 50% at 30% 40%, rgb(92 138 253 / 0.22), transparent 70%), radial-gradient(40% 40% at 80% 75%, rgb(247 164 212 / 0.18), transparent 70%)",
@@ -59,7 +59,7 @@ function Showcase() {
         <p className="text-xl font-medium">Presentación 16:9</p>
       </div>
 
-      <div className="absolute right-[7%] top-[36%] -rotate-6 rounded-card bg-pink px-5 py-3 text-lg font-medium text-ink shadow-pop">
+      <div className="absolute right-[7%] top-[36%] -rotate-6 rounded-card bg-pink px-5 py-3 text-lg font-medium text-night shadow-pop">
         Capas · Texto · Formas
       </div>
 
@@ -74,15 +74,15 @@ function Showcase() {
 
 function Notice({ className, dot, title, body, time }: { className: string; dot: string; title: string; body: string; time: string }) {
   return (
-    <div className={`absolute w-[min(360px,40%)] rounded-card bg-white/90 p-4 shadow-pop backdrop-blur ${className}`}>
+    <div className={`absolute w-[min(360px,40%)] rounded-card bg-white/90 p-4 text-night shadow-pop backdrop-blur ${className}`}>
       <div className="flex items-start gap-3">
         <span className={`mt-1 size-9 shrink-0 rounded-control ${dot}`} />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-[15px] font-medium">{title}</p>
-            <p className="shrink-0 text-xs text-ink-faint">{time}</p>
+            <p className="shrink-0 text-xs text-night/50">{time}</p>
           </div>
-          <p className="mt-0.5 text-sm text-ink-soft">{body}</p>
+          <p className="mt-0.5 text-sm text-night/70">{body}</p>
         </div>
       </div>
     </div>

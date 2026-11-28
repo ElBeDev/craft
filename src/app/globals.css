@@ -17,6 +17,10 @@
   --color-ink-faint: #8f8d88; /* placeholders, metadatos */
   --color-line: #e4ded5; /* bordes suaves */
   --color-line-strong: #222423;
+  --color-on-ink: #ffffff; /* texto sobre fondo ink (botón primario, chips activos) */
+  --color-ink-strong: #000000; /* hover del botón primario */
+  --color-scrim: rgb(34 36 35 / 0.4); /* fondo detrás de los diálogos */
+  --color-night: #222423; /* superficies oscuras a propósito en ambos modos */
 
   --color-pink: #f7a4d4;
   --color-blue: #5c8afd;
@@ -40,7 +44,34 @@
   --text-sm: 13px;
 }
 
+/* Meta 13: `dark:` sigue al atributo que pone el script del layout raíz. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @layer base {
+  /*
+   * Modo oscuro (plan/13-modo-oscuro.md): los mismos tokens con valores
+   * oscuros cálidos. Los acentos no cambian y el contenido de los diseños
+   * tampoco (Konva dibuja sus propios colores).
+   */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-canvas: #171716;
+    --color-canvas-soft: #1e1e1c;
+    --color-surface: #262624;
+    --color-surface-muted: #2e2e2b;
+    --color-surface-sunken: #363632;
+    --color-ink: #efece6;
+    --color-ink-soft: #b3afa7;
+    --color-ink-faint: #8a867e;
+    --color-line: #3a3a36;
+    --color-line-strong: #efece6;
+    --color-on-ink: #1b1c1b;
+    --color-ink-strong: #ffffff;
+    --color-danger: #ff7a5c;
+    --color-scrim: rgb(0 0 0 / 0.6);
+    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    --shadow-pop: 0 2px 4px rgb(0 0 0 / 0.4), 0 18px 40px -16px rgb(0 0 0 / 0.7);
+  }
   html {
     background: var(--color-canvas);
     color: var(--color-ink);
@@ -52,7 +83,7 @@
   }
   ::selection {
     background: var(--color-pink);
-    color: var(--color-ink);
+    color: #222423; /* el rosa es claro en ambos modos */
   }
   :focus-visible {
     outline: 2px solid var(--color-blue);

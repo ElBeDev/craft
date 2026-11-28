@@ -617,7 +617,7 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
 
       {live && (
         <div
-          className="pointer-events-none absolute -translate-x-1/2 rounded-control bg-ink px-2 py-1 text-xs font-medium tabular-nums text-white shadow-pop"
+          className="pointer-events-none absolute -translate-x-1/2 rounded-control bg-ink px-2 py-1 text-xs font-medium tabular-nums text-on-ink shadow-pop"
           style={{ left: live.x, top: live.y }}
         >
           {live.text}

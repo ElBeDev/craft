@@ -4,11 +4,11 @@ import { cn } from "@/lib/cn";
 export type Accent = "pink" | "blue" | "green" | "orange" | "ink";
 
 export const accentBg: Record<Accent, string> = {
-  pink: "bg-pink text-ink",
+  pink: "bg-pink text-night", // rosa y verde son claros en ambos modos
   blue: "bg-blue text-white",
-  green: "bg-green text-ink",
+  green: "bg-green text-night",
   orange: "bg-orange text-white",
-  ink: "bg-ink text-white",
+  ink: "bg-ink text-on-ink",
 };
 
 /** Etiqueta de color, como NEW / STAFF PICK en la referencia. */

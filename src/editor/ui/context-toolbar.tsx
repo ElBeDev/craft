@@ -37,7 +37,7 @@ import { RemoveBgDialog } from "./remove-bg-dialog";
 import { useEditor, useEditorStoreApi } from "../store";
 import { ColorPicker } from "./color-picker";
 
-const iconBtn = "flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-control px-1.5 text-ink-soft transition hover:bg-surface-muted hover:text-ink aria-pressed:bg-ink aria-pressed:text-white";
+const iconBtn = "flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-control px-1.5 text-ink-soft transition hover:bg-surface-muted hover:text-ink aria-pressed:bg-ink aria-pressed:text-on-ink";
 const Sep = () => <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line" />;
 
 /**

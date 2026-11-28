@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Logo, Skeleton } from "@/components/ui/misc";
 import { getCurrentUser } from "@/lib/session";
 import { PopoverLink, SignOutButton } from "./app-shell-client";
+import { ThemePicker } from "./theme-picker";
 
 const NAV = [
   { href: "/dashboard", label: "Mis diseños", ready: true },
@@ -20,7 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             popoverTarget="app-menu"
-            className="flex h-8 items-center gap-5 rounded-control bg-ink px-2.5 text-sm font-medium text-white hover:bg-black"
+            className="flex h-8 items-center gap-5 rounded-control bg-ink px-2.5 text-sm font-medium text-on-ink hover:bg-ink-strong"
           >
             Menú <span aria-hidden className="text-xs opacity-80">[+]</span>
           </button>
@@ -77,7 +78,7 @@ async function AccountMenu() {
         className="flex h-8 items-center gap-2 rounded-control border border-line-strong pl-2.5 pr-1 text-sm font-medium hover:bg-surface-muted"
       >
         Cuenta
-        <span aria-hidden className="flex size-6 items-center justify-center rounded-full bg-pink text-xs font-semibold">
+        <span aria-hidden className="flex size-6 items-center justify-center rounded-full bg-pink text-xs font-semibold text-night">
           {initial}
         </span>
       </button>
@@ -86,6 +87,9 @@ async function AccountMenu() {
           <p className="truncate text-[15px] font-medium">{user.name}</p>
           <p className="truncate text-sm text-ink-faint">@{user.username}</p>
         </div>
+        <hr className="my-1 border-line" />
+        <p className="px-3 pb-1.5 pt-1 text-2xs font-semibold uppercase tracking-wider text-ink-faint">Apariencia</p>
+        <ThemePicker className="mx-1 mb-1" />
         <hr className="my-1 border-line" />
         <PopoverLink popoverId="account-menu" href="/account" className="flex h-10 items-center rounded-control px-3 text-sm font-medium hover:bg-surface-muted">
           Mi cuenta

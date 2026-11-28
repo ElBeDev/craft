@@ -121,7 +121,7 @@ function CropEditor({ el, onClose }: { el: ImageEl; onClose: () => void }) {
             key={r.label}
             type="button"
             onClick={() => applyRatio(r.value)}
-            className={cn("h-8 rounded-control px-3 text-sm font-medium", ratio === r.value ? "bg-ink text-white" : "bg-surface-muted hover:bg-surface-sunken")}
+            className={cn("h-8 rounded-control px-3 text-sm font-medium", ratio === r.value ? "bg-ink text-on-ink" : "bg-surface-muted hover:bg-surface-sunken")}
           >
             {r.label}
           </button>

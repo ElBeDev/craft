@@ -40,7 +40,7 @@ export function StarterGallery({ templates }: { templates: StarterTemplate[] }) 
             role="tab"
             aria-selected={kind === k}
             onClick={() => setKind(k)}
-            className={cn("h-8 rounded-full px-3.5 text-sm font-medium transition", kind === k ? "bg-ink text-white" : "bg-surface-muted hover:bg-surface-sunken")}
+            className={cn("h-8 rounded-full px-3.5 text-sm font-medium transition", kind === k ? "bg-ink text-on-ink" : "bg-surface-muted hover:bg-surface-sunken")}
           >
             {k === "all" ? "Todas" : FORMATS[k].label}
           </button>
