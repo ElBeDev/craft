@@ -25,6 +25,8 @@ async function Editor({ params }: { params: PageProps<"/design/[id]">["params"] 
   if (!design) notFound();
   return (
     <EditorShell
+      // Si el diseño cambia en el servidor (p. ej. al redimensionarlo), el editor se reinicia.
+      key={`${design.id}:${design.width}x${design.height}:${design.updatedAt}`}
       userId={user.id}
       brand={brand}
       design={{

@@ -7,7 +7,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { designs } from "@/db/schema";
 import { MAX_DESIGN_BYTES, parseDesignData } from "@/editor/model";
-import { CUSTOM_LIMITS, FORMATS, isPresetKind } from "@/lib/formats";
+import { resizeDesign } from "@/editor/resize";
+import { CUSTOM_LIMITS, FORMATS, isPresetKind, kindLabel } from "@/lib/formats";
 import { requireUserId } from "@/lib/session";
 import { STARTER_TEMPLATES } from "@/lib/starter-templates";
 import { isDesignId } from "./designs";
@@ -177,4 +178,53 @@ export async function createFromTemplate(input: { templateId: string } | { start
     if (thumb) await db.update(designs).set({ thumbnailUrl: thumb }).where(eq(designs.id, row.id));
   }
   redirect(`/design/${row.id}`);
+}
+
+/**
+ * Pasa un diseño a otro formato reacomodando sus elementos (meta 10).
+ * mode "copy": crea un diseño nuevo y lo abre; "replace": cambia este diseño.
+ */
+export async function resizeDesignTo(id: string, target: { kind: string; width?: number; height?: number }, mode: "copy" | "replace") {
+  const userId = await requireUserId();
+  if (!isDesignId(id)) return { ok: false, error: "Diseño no encontrado." } satisfies ActionResult;
+
+  let width: number;
+  let height: number;
+  let kind: string;
+  if (isPresetKind(target.kind)) {
+    ({ width, height } = FORMATS[target.kind]);
+    kind = target.kind;
+  } else if (target.kind === "custom") {
+    width = Math.round(Number(target.width));
+    height = Math.round(Number(target.height));
+    const ok = (n: number) => Number.isFinite(n) && n >= CUSTOM_LIMITS.min && n <= CUSTOM_LIMITS.max;
+    if (!ok(width) || !ok(height)) return { ok: false, error: `Las medidas deben estar entre ${CUSTOM_LIMITS.min} y ${CUSTOM_LIMITS.max} px.` } satisfies ActionResult;
+    kind = "custom";
+  } else {
+    return { ok: false, error: "Formato desconocido." } satisfies ActionResult;
+  }
+
+  const [src] = await db.select().from(designs).where(and(eq(designs.id, id), eq(designs.userId, userId))).limit(1);
+  if (!src) return { ok: false, error: "Diseño no encontrado." } satisfies ActionResult;
+  const data = parseDesignData(src.data);
+  if (!data) return { ok: false, error: "El contenido del diseño no es válido." } satisfies ActionResult;
+  if (src.width === width && src.height === height) return { ok: false, error: "El diseño ya tiene ese tamaño." } satisfies ActionResult;
+
+  const resized = resizeDesign(data, { width: src.width, height: src.height }, { width, height });
+  if (!parseDesignData(resized)) return { ok: false, error: "No se pudo reacomodar el diseño." } satisfies ActionResult;
+
+  if (mode === "copy") {
+    const [row] = await db
+      .insert(designs)
+      .values({ userId, title: `${src.title} (${kindLabel(kind)})`.slice(0, TITLE_MAX), kind, width, height, data: resized, isTemplate: src.isTemplate })
+      .returning({ id: designs.id });
+    redirect(`/design/${row.id}`);
+  }
+  await db
+    .update(designs)
+    // La miniatura vieja ya no corresponde: se regenera al abrir el editor.
+    .set({ kind, width, height, data: resized, thumbnailUrl: null, updatedAt: sql`now()` })
+    .where(and(eq(designs.id, id), eq(designs.userId, userId)));
+  await del(`thumbnails/${userId}/${id}.png`).catch(() => {});
+  redirect(`/design/${id}?r=${Date.now()}`);
 }

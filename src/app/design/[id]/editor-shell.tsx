@@ -20,6 +20,7 @@ import { SidePanel, type PanelKey } from "@/editor/ui/side-panel";
 import { ExportMenu } from "@/editor/ui/export-menu";
 import { PagesBar } from "@/editor/ui/pages-bar";
 import { PresentButton } from "@/editor/ui/presenter";
+import { ResizeButton } from "@/editor/ui/resize-dialog";
 import { useAutosave, type SaveStatus } from "@/editor/use-autosave";
 import { useThumbnail } from "@/editor/use-thumbnail";
 import { useShortcuts } from "@/editor/use-shortcuts";
@@ -155,7 +156,9 @@ function TopBar({ design, status }: { design: Props["design"]; status: SaveStatu
         <Redo2 size={17} />
       </button>
 
-      <div className="absolute left-1/2 flex w-[min(420px,40vw)] -translate-x-1/2 items-center">
+      {/* El título ocupa el espacio entre los dos grupos de botones (nunca se enciman). */}
+      <div className="flex min-w-0 flex-1 justify-center px-3">
+        <div className="flex w-full max-w-[360px] items-center">
         <label htmlFor="design-title" className="sr-only">Título del diseño</label>
         <input
           id="design-title"
@@ -172,9 +175,10 @@ function TopBar({ design, status }: { design: Props["design"]; status: SaveStatu
           }}
           className="h-8 w-full truncate rounded-control bg-transparent px-2 text-center text-[15px] font-medium hover:bg-surface-muted focus:bg-surface-muted focus:outline-none"
         />
+        </div>
       </div>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <span
           className={cn("hidden items-center gap-1.5 text-xs sm:flex", status === "error" || status === "offline" ? "text-danger" : "text-ink-faint")}
           aria-live="polite"
@@ -189,15 +193,18 @@ function TopBar({ design, status }: { design: Props["design"]; status: SaveStatu
             type="button"
             onClick={onSaveTemplate}
             disabled={savingTemplate}
-            title="Guardar una copia en Mis plantillas"
+            title="Guardar como plantilla (una copia en Mis plantillas)"
+            aria-label="Guardar como plantilla"
             className={buttonClasses({ variant: "ghost", size: "sm", className: "hidden md:inline-flex" })}
           >
-            <LayoutTemplate size={15} /> {savingTemplate ? "Guardando…" : "Guardar como plantilla"}
+            <LayoutTemplate size={15} />
+            <span className="hidden 2xl:inline">{savingTemplate ? "Guardando…" : "Guardar como plantilla"}</span>
           </button>
         )}
-        <Tag color={kindColor(design.kind)} className="hidden xl:inline-flex">
+        <Tag color={kindColor(design.kind)} className="hidden min-[1800px]:inline-flex">
           {kindLabel(design.kind)} · {design.width}×{design.height}
         </Tag>
+        <ResizeButton />
         <PresentButton />
         <ExportMenu title={title} kind={design.kind} />
       </div>

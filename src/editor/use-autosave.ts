@@ -19,7 +19,8 @@ export function useAutosave(store: EditorStore) {
 
   useEffect(() => {
     const flush = async () => {
-      if (inFlight.current) return;
+      // Bloqueado: el servidor está por reemplazar el contenido; no hay que pisarlo.
+      if (inFlight.current || store.getState().saveLocked) return;
       // Se guarda el diseño completo (todas las páginas), no solo la página visible.
       const { revision, design, designId } = store.getState();
       if (revision === savedRevision.current) return setStatus("saved");

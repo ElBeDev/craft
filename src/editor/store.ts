@@ -61,6 +61,8 @@ export type EditorState = {
   replaceImageId: string | null;
   /** Imagen con el diálogo de recorte abierto. */
   cropImageId: string | null;
+  /** Si es true, el autoguardado no escribe (p. ej. justo antes de redimensionar en el servidor). */
+  saveLocked: boolean;
   /** Menú contextual abierto (coordenadas de pantalla). */
   contextMenu: { x: number; y: number } | null;
   /** Texto que se está editando en el lugar (textarea encima del lienzo). */
@@ -189,6 +191,7 @@ export function createEditorStore(init: { designId: string; userId: string; widt
       clipboard: [],
       measure: null,
       contextMenu: null,
+      saveLocked: false,
       editingTextId: null,
 
       apply: (fn, opts) => commit(fn(get().doc), opts?.mergeKey),
