@@ -17,7 +17,8 @@ export function useThumbnail(store: EditorStore, status: SaveStatus) {
   useEffect(() => {
     const make = () => {
       const s = store.getState();
-      if (!s.exportPage || s.revision === lastRevision.current) return;
+      // La miniatura del diseño es siempre la primera página.
+      if (!s.exportPage || s.pageIndex !== 0 || s.revision === lastRevision.current) return;
       const ratio = Math.min(1, THUMB_MAX / Math.max(s.page.width, s.page.height));
       const data = s.exportPage({ mime: "image/png", pixelRatio: ratio });
       if (!data) return;
@@ -39,7 +40,7 @@ export function useThumbnail(store: EditorStore, status: SaveStatus) {
   useEffect(() => {
     const flush = () => {
       const s = store.getState();
-      if (!s.exportPage || s.revision === lastRevision.current) return;
+      if (!s.exportPage || s.pageIndex !== 0 || s.revision === lastRevision.current) return;
       const ratio = Math.min(1, THUMB_MAX / Math.max(s.page.width, s.page.height));
       const data = s.exportPage({ mime: "image/png", pixelRatio: ratio });
       lastRevision.current = s.revision;

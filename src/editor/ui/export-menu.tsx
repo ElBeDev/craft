@@ -6,7 +6,8 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { Popover } from "@/components/ui/popover";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
-import { useEditorStoreApi } from "../store";
+import { renderAllPages } from "../render-pages";
+import { useEditor, useEditorStoreApi } from "../store";
 
 type Format = "png" | "jpg" | "pdf";
 const MAX_PIXELS = 36_000_000; // límite seguro del <canvas> en navegadores
@@ -18,7 +19,9 @@ export function ExportMenu({ title, kind }: { title: string; kind: string }) {
   const [scale, setScale] = useState(1);
   const [transparent, setTransparent] = useState(false);
   const [quality, setQuality] = useState(90);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | false>(false);
+  const pageCount = useEditor((s) => s.design.pages.length);
+  const pageIndex = useEditor((s) => s.pageIndex);
   const { width, height } = store.getState().page;
   const isPrint = kind === "letter";
 
@@ -30,7 +33,7 @@ export function ExportMenu({ title, kind }: { title: string; kind: string }) {
   async function run() {
     const s = store.getState();
     if (!s.exportPage) return;
-    setBusy(true);
+    setBusy("Un momento…");
     s.select([]);
     s.setEditingText(null);
     // Espera un cuadro para que se oculten selección y edición.
@@ -39,14 +42,20 @@ export function ExportMenu({ title, kind }: { title: string; kind: string }) {
       const name = (title.trim() || "diseño").replace(/[\\/:*?"<>|]+/g, "-");
       if (format === "pdf") {
         const { jsPDF } = await import("jspdf");
-        const data = s.exportPage({ mime: "image/jpeg", pixelRatio: Math.min(isPrint ? 1 : 2, ratio * 2), quality: 0.92 });
-        if (!data) throw new Error();
+        // Todas las páginas, una por hoja del PDF.
+        const images = await renderAllPages(store, { mime: "image/jpeg", pixelRatio: Math.min(isPrint ? 1 : 2, ratio * 2), quality: 0.92 }, (d, t) =>
+          setBusy(`Página ${d} de ${t}…`),
+        );
         // Impresos a 300 ppp; pantalla a 96 ppp (1 px = 0.75 pt).
         const pt = isPrint ? 72 / 300 : 0.75;
         const w = width * pt;
         const h = height * pt;
-        const pdf = new jsPDF({ unit: "pt", format: [w, h], orientation: w > h ? "landscape" : "portrait", compress: true });
-        pdf.addImage(data, "JPEG", 0, 0, w, h);
+        const orientation = w > h ? "landscape" : "portrait";
+        const pdf = new jsPDF({ unit: "pt", format: [w, h], orientation, compress: true });
+        images.forEach((img, i) => {
+          if (i > 0) pdf.addPage([w, h], orientation);
+          pdf.addImage(img, "JPEG", 0, 0, w, h);
+        });
         pdf.save(`${name}.pdf`);
       } else {
         const data = s.exportPage({
@@ -58,7 +67,7 @@ export function ExportMenu({ title, kind }: { title: string; kind: string }) {
         if (!data) throw new Error();
         const a = document.createElement("a");
         a.href = data;
-        a.download = `${name}.${format}`;
+        a.download = pageCount > 1 ? `${name} - página ${pageIndex + 1}.${format}` : `${name}.${format}`;
         a.click();
       }
       toast("Descarga lista");
@@ -84,7 +93,9 @@ export function ExportMenu({ title, kind }: { title: string; kind: string }) {
             ))}
           </div>
           <p className="mt-1.5 text-xs text-ink-faint">
-            {format === "png" ? "Calidad máxima; admite fondo transparente." : format === "jpg" ? "Archivo más ligero, ideal para fotos." : isPrint ? "Para imprimir, a 300 ppp." : "Para compartir o imprimir."}
+            {format === "pdf"
+              ? `${pageCount > 1 ? `Las ${pageCount} páginas. ` : ""}${isPrint ? "Para imprimir, a 300 ppp." : "Para compartir o imprimir."}`
+              : `${format === "png" ? "Calidad máxima; admite fondo transparente." : "Archivo más ligero, ideal para fotos."}${pageCount > 1 ? ` Página actual (${pageIndex + 1} de ${pageCount}).` : ""}`}
           </p>
         </div>
 
@@ -118,8 +129,8 @@ export function ExportMenu({ title, kind }: { title: string; kind: string }) {
           </label>
         )}
 
-        <Button enter size="lg" loading={busy} onClick={run}>
-          Descargar {format.toUpperCase()}
+        <Button enter size="lg" disabled={!!busy} onClick={run}>
+          {busy || `Descargar ${format.toUpperCase()}`}
         </Button>
       </div>
     </Popover>

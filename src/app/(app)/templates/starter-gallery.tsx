@@ -25,7 +25,7 @@ export function StarterGallery({ templates }: { templates: StarterTemplate[] }) 
   // Carga las fuentes que usan las vistas previas.
   useEffect(() => {
     const walk = (els: Element[]) => els.forEach((e) => (e.type === "text" ? ensureFont(e.fontFamily) : e.type === "group" && walk(e.children)));
-    templates.forEach((t) => walk(t.data.elements));
+    templates.forEach((t) => t.data.pages.forEach((p) => walk(p.elements)));
   }, [templates]);
 
   const visible = kind === "all" ? templates : templates.filter((t) => t.kind === kind);
@@ -67,7 +67,7 @@ export function StarterGallery({ templates }: { templates: StarterTemplate[] }) 
                 {onClient ? (
                   <DesignPreview
                     key={fontsVersion}
-                    data={t.data}
+                    page={t.data.pages[0]}
                     width={t.width}
                     height={t.height}
                     measure={canvasMeasure}

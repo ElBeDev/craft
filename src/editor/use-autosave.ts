@@ -20,13 +20,14 @@ export function useAutosave(store: EditorStore) {
   useEffect(() => {
     const flush = async () => {
       if (inFlight.current) return;
-      const { revision, doc, designId } = store.getState();
+      // Se guarda el diseño completo (todas las páginas), no solo la página visible.
+      const { revision, design, designId } = store.getState();
       if (revision === savedRevision.current) return setStatus("saved");
       if (typeof navigator !== "undefined" && !navigator.onLine) return setStatus("offline");
       inFlight.current = true;
       setStatus("saving");
       try {
-        const result = await saveDesignContent(designId, doc);
+        const result = await saveDesignContent(designId, design);
         if (!result.ok) throw new Error(result.error);
         savedRevision.current = revision;
         // Si hubo cambios mientras guardaba, programa otro guardado.

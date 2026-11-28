@@ -16,7 +16,7 @@ export type StarterTemplate = {
 
 let n = 0;
 const id = (p: string) => `${p}${++n}`;
-const doc = (background: string, elements: Element[]): DesignData => ({ version: 1, background, elements });
+const doc = (background: string, elements: Element[]): DesignData => ({ version: 2, pages: [{ id: id("p"), background, elements }] });
 
 const RAW: StarterTemplate[] = [
   {

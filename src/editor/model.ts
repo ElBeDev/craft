@@ -93,13 +93,25 @@ export type GroupEl = Base & {
 export type Element = TextEl | RectEl | EllipseEl | LineEl | ImageEl | GroupEl;
 export type ElementType = Element["type"];
 
-export type DesignData = {
-  version: 1;
+/** Una página del diseño (meta 9). */
+export type Page = {
+  id: string;
+  name?: string;
   background: string;
   elements: Element[];
 };
 
-export const EMPTY_DESIGN: DesignData = { version: 1, background: "#ffffff", elements: [] };
+/** Formato guardado (v2). Los diseños v1 se migran al leerlos. */
+export type DesignData = {
+  version: 2;
+  pages: Page[];
+};
+
+/** Formato anterior (una sola página), solo para migrar. */
+export type DesignDataV1 = { version: 1; background: string; elements: Element[] };
+
+export const MAX_PAGES = 50;
+export const EMPTY_DESIGN: DesignData = { version: 2, pages: [{ id: "p1", background: "#ffffff", elements: [] }] };
 
 /** Tamaño máximo del JSON guardado (bytes). */
 export const MAX_DESIGN_BYTES = 2_000_000;
@@ -161,13 +173,34 @@ function checkElement(e: unknown, depth: number, count: { n: number }): e is Ele
   }
 }
 
-/** Valida un documento. Devuelve null si no es válido. */
+function checkPage(p: unknown, count: { n: number }): p is Page {
+  if (!p || typeof p !== "object") return false;
+  const o = p as Record<string, unknown>;
+  return (
+    isStr(o.id, 64) &&
+    (o.name === undefined || isStr(o.name, 120)) &&
+    isColor(o.background) &&
+    Array.isArray(o.elements) &&
+    o.elements.every((e) => checkElement(e, 0, count))
+  );
+}
+
+/**
+ * Valida un documento y lo devuelve en formato v2. Acepta v1 (una página) y lo
+ * migra. Devuelve null si no es válido.
+ */
 export function parseDesignData(raw: unknown): DesignData | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
-  if (o.version !== 1 || !isColor(o.background) || !Array.isArray(o.elements)) return null;
   const count = { n: 0 };
-  if (!o.elements.every((e) => checkElement(e, 0, count))) return null;
+  if (o.version === 1) {
+    if (!isColor(o.background) || !Array.isArray(o.elements) || !o.elements.every((e) => checkElement(e, 0, count))) return null;
+    return { version: 2, pages: [{ id: "p1", background: o.background, elements: o.elements as Element[] }] };
+  }
+  if (o.version !== 2 || !Array.isArray(o.pages) || o.pages.length < 1 || o.pages.length > MAX_PAGES) return null;
+  if (!o.pages.every((p) => checkPage(p, count))) return null;
+  // Ids de página únicos.
+  if (new Set((o.pages as Page[]).map((p) => p.id)).size !== o.pages.length) return null;
   return o as DesignData;
 }
 
@@ -204,8 +237,8 @@ export function cloneWithNewIds(e: Element, newId: () => string): Element {
   return copy;
 }
 
-/** Colores usados en el documento (para el selector de color). */
-export function documentColors(doc: DesignData): string[] {
+/** Colores usados en la página (para el selector de color). */
+export function documentColors(doc: Pick<Page, "background" | "elements">): string[] {
   const set = new Set<string>([doc.background]);
   const walk = (els: Element[]) =>
     els.forEach((e) => {

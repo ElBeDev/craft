@@ -9,8 +9,10 @@ import {
   findElement,
   mapElements,
   removeElements,
+  MAX_PAGES,
   type DesignData,
   type Element,
+  type Page,
 } from "./model";
 
 export type Tool = "select" | "hand" | "text" | "rect" | "ellipse" | "line";
@@ -23,6 +25,9 @@ const HISTORY_LIMIT = 200;
 /** Cambios con la misma clave en este intervalo cuentan como un solo paso (p. ej. empujar con flechas). */
 const MERGE_WINDOW_MS = 800;
 
+/** Instantánea del historial: todo el diseño y la página que se estaba viendo. */
+type Snapshot = { design: DesignData; pageIndex: number };
+
 export type ExportOptions = { mime: "image/png" | "image/jpeg"; pixelRatio: number; transparent?: boolean; quality?: number };
 
 export type EditorState = {
@@ -30,8 +35,13 @@ export type EditorState = {
   userId: string;
   /** Kit de marca del usuario (meta 8). */
   brand: BrandKit;
+  /** Tamaño de las páginas (todas miden lo mismo). */
   page: { width: number; height: number };
-  doc: DesignData;
+  /** Diseño completo (v2, con páginas). Es lo que se guarda. */
+  design: DesignData;
+  pageIndex: number;
+  /** Página actual (atajo a design.pages[pageIndex]); el lienzo y los paneles trabajan sobre ella. */
+  doc: Page;
   /** Se incrementa con cada cambio del documento; el autoguardado lo observa. */
   revision: number;
   selectedIds: string[];
@@ -39,8 +49,8 @@ export type EditorState = {
   view: View;
   /** Tamaño del área visible del lienzo, en px de pantalla. */
   viewport: { width: number; height: number };
-  past: DesignData[];
-  future: DesignData[];
+  past: Snapshot[];
+  future: Snapshot[];
   lastMerge: { key: string; at: number } | null;
   clipboard: Element[];
   /** El lienzo registra aquí cómo medir un elemento (caja visible, con rotación). */
@@ -56,8 +66,13 @@ export type EditorState = {
   /** Texto que se está editando en el lugar (textarea encima del lienzo). */
   editingTextId: string | null;
 
-  /** Cambia el documento y lo registra en el historial. */
-  apply: (fn: (doc: DesignData) => DesignData, opts?: { mergeKey?: string }) => void;
+  /** Cambia la página actual y lo registra en el historial. */
+  apply: (fn: (doc: Page) => Page, opts?: { mergeKey?: string }) => void;
+  goToPage: (index: number) => void;
+  addPage: () => void;
+  duplicatePage: (index?: number) => void;
+  deletePage: (index?: number) => void;
+  movePage: (from: number, to: number) => void;
   updateElements: (ids: string[], patch: (e: Element) => Partial<Element>, opts?: { mergeKey?: string }) => void;
   addElements: (els: Element[], opts?: { select?: boolean }) => void;
   deleteSelected: () => void;
@@ -98,17 +113,49 @@ export const newId = () => nanoid(10);
 
 export function createEditorStore(init: { designId: string; userId: string; width: number; height: number; doc: DesignData; brand?: BrandKit }) {
   return createStore<EditorState>()((set, get) => {
-    const commit = (next: DesignData, mergeKey?: string) => {
-      const { doc, past, lastMerge } = get();
+    const snapshot = (): Snapshot => ({ design: get().design, pageIndex: get().pageIndex });
+
+    /** Cambia la página actual. */
+    const commit = (next: Page, mergeKey?: string) => {
+      const { doc, design, pageIndex, past, lastMerge } = get();
       if (next === doc) return;
       const now = Date.now();
       const merge = mergeKey && lastMerge?.key === mergeKey && now - lastMerge.at < MERGE_WINDOW_MS;
       set({
         doc: next,
+        design: { ...design, pages: design.pages.map((p, i) => (i === pageIndex ? next : p)) },
         revision: get().revision + 1,
-        past: merge ? past : [...past, doc].slice(-HISTORY_LIMIT),
+        past: merge ? past : [...past, snapshot()].slice(-HISTORY_LIMIT),
         future: [],
         lastMerge: mergeKey ? { key: mergeKey, at: now } : null,
+      });
+    };
+
+    /** Cambia la lista de páginas (agregar, borrar, mover) y la página visible. */
+    const commitDesign = (pages: Page[], pageIndex: number) => {
+      set({
+        past: [...get().past, snapshot()].slice(-HISTORY_LIMIT),
+        future: [],
+        lastMerge: null,
+        design: { ...get().design, pages },
+        pageIndex,
+        doc: pages[pageIndex],
+        revision: get().revision + 1,
+        selectedIds: [],
+        editingTextId: null,
+      });
+    };
+
+    const restore = (snap: Snapshot) => {
+      const doc = snap.design.pages[snap.pageIndex];
+      set({
+        design: snap.design,
+        pageIndex: snap.pageIndex,
+        doc,
+        revision: get().revision + 1,
+        lastMerge: null,
+        editingTextId: null,
+        selectedIds: get().selectedIds.filter((id) => findElement(doc.elements, id)),
       });
     };
 
@@ -128,7 +175,9 @@ export function createEditorStore(init: { designId: string; userId: string; widt
       replaceImageId: null,
       cropImageId: null,
       page: { width: init.width, height: init.height },
-      doc: init.doc,
+      design: init.doc,
+      pageIndex: 0,
+      doc: init.doc.pages[0],
       revision: 0,
       selectedIds: [],
       tool: "select",
@@ -143,6 +192,51 @@ export function createEditorStore(init: { designId: string; userId: string; widt
       editingTextId: null,
 
       apply: (fn, opts) => commit(fn(get().doc), opts?.mergeKey),
+
+      goToPage: (index) => {
+        const { design, pageIndex } = get();
+        if (index < 0 || index >= design.pages.length || index === pageIndex) return;
+        // Cambiar de página no es un paso del historial.
+        set({ pageIndex: index, doc: design.pages[index], selectedIds: [], editingTextId: null, contextMenu: null });
+      },
+
+      addPage: () => {
+        const { design, pageIndex, doc } = get();
+        if (design.pages.length >= MAX_PAGES) return;
+        const pages = [...design.pages];
+        pages.splice(pageIndex + 1, 0, { id: newId(), background: doc.background, elements: [] });
+        commitDesign(pages, pageIndex + 1);
+      },
+
+      duplicatePage: (index = get().pageIndex) => {
+        const { design } = get();
+        if (design.pages.length >= MAX_PAGES) return;
+        const src = design.pages[index];
+        if (!src) return;
+        const copy: Page = { ...structuredClone(src), id: newId(), elements: src.elements.map((e) => cloneWithNewIds(e, newId)) };
+        const pages = [...design.pages];
+        pages.splice(index + 1, 0, copy);
+        commitDesign(pages, index + 1);
+      },
+
+      deletePage: (index = get().pageIndex) => {
+        const { design, pageIndex } = get();
+        if (design.pages.length <= 1 || !design.pages[index]) return;
+        const pages = design.pages.filter((_, i) => i !== index);
+        commitDesign(pages, Math.min(index === pageIndex ? index : pageIndex > index ? pageIndex - 1 : pageIndex, pages.length - 1));
+      },
+
+      movePage: (from, to) => {
+        const { design, pageIndex } = get();
+        const n = design.pages.length;
+        if (from === to || from < 0 || to < 0 || from >= n || to >= n) return;
+        const pages = [...design.pages];
+        const [moved] = pages.splice(from, 1);
+        pages.splice(to, 0, moved);
+        // La página que se estaba viendo sigue siendo la misma.
+        const current = design.pages[pageIndex].id;
+        commitDesign(pages, pages.findIndex((p) => p.id === current));
+      },
 
       updateElements: (ids, patch, opts) => {
         if (!ids.length) return;
@@ -343,31 +437,20 @@ export function createEditorStore(init: { designId: string; userId: string; widt
       },
 
       undo: () => {
-        const { past, future, doc, selectedIds } = get();
+        const { past, future } = get();
         const prev = past.at(-1);
         if (!prev) return;
-        set({
-          doc: prev,
-          past: past.slice(0, -1),
-          future: [doc, ...future],
-          revision: get().revision + 1,
-          lastMerge: null,
-          selectedIds: selectedIds.filter((id) => findElement(prev.elements, id)),
-        });
+        const current = snapshot();
+        set({ past: past.slice(0, -1), future: [current, ...future] });
+        restore(prev);
       },
 
       redo: () => {
-        const { past, future, doc, selectedIds } = get();
+        const { past, future } = get();
         const next = future[0];
         if (!next) return;
-        set({
-          doc: next,
-          past: [...past, doc],
-          future: future.slice(1),
-          revision: get().revision + 1,
-          lastMerge: null,
-          selectedIds: selectedIds.filter((id) => findElement(next.elements, id)),
-        });
+        set({ past: [...past, snapshot()], future: future.slice(1) });
+        restore(next);
       },
 
       select: (ids) => set({ selectedIds: selectableIds(ids) }),

@@ -1,4 +1,4 @@
-import type { DesignData, Element, TextEl } from "@/editor/model";
+import type { Element, Page, TextEl } from "@/editor/model";
 
 // Ancho medio aproximado de un carácter (en em) según la fuente: sirve para
 // hacer saltos de línea en la vista previa sin medir el texto.
@@ -45,13 +45,14 @@ function wrapLines(el: TextEl, measure: MeasureText = estimate): string[] {
  * imágenes y grupos. Ligera y nítida a cualquier tamaño.
  */
 export function DesignPreview({
-  data,
+  page,
   width,
   height,
   className,
   measure,
 }: {
-  data: DesignData;
+  /** Página a dibujar (fondo y elementos). */
+  page: Pick<Page, "background" | "elements">;
   width: number;
   height: number;
   className?: string;
@@ -60,8 +61,8 @@ export function DesignPreview({
 }) {
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className={className} role="img" aria-hidden preserveAspectRatio="xMidYMid meet">
-      <rect width={width} height={height} fill={data.background} />
-      {data.elements.map((e) => (
+      <rect width={width} height={height} fill={page.background} />
+      {page.elements.map((e) => (
         <Node key={e.id} el={e} measure={measure} />
       ))}
     </svg>

@@ -34,6 +34,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | 6 | Más adelante (lista de ideas) | [plan/06-mas-adelante.md](plan/06-mas-adelante.md) | ⚪ Lista |
 | 7 | Plantillas propias y de inicio | [plan/07-plantillas.md](plan/07-plantillas.md) | ✅ Hecha |
 | 8 | Kit de marca | [plan/08-marca.md](plan/08-marca.md) | ✅ Hecha |
+| 9 | Páginas múltiples y modo presentación | [plan/09-paginas-y-presentacion.md](plan/09-paginas-y-presentacion.md) | 🟡 En curso |
 
 **Orden:** 0 → 1 y 2 en paralelo (la autenticación ya usa el sistema visual) → 3 → 4 → 5 → 6.
 

@@ -18,6 +18,8 @@ import { PositionPanel } from "@/editor/ui/position-panel";
 import { ShortcutsDialog } from "@/editor/ui/shortcuts-dialog";
 import { SidePanel, type PanelKey } from "@/editor/ui/side-panel";
 import { ExportMenu } from "@/editor/ui/export-menu";
+import { PagesBar } from "@/editor/ui/pages-bar";
+import { PresentButton } from "@/editor/ui/presenter";
 import { useAutosave, type SaveStatus } from "@/editor/use-autosave";
 import { useThumbnail } from "@/editor/use-thumbnail";
 import { useShortcuts } from "@/editor/use-shortcuts";
@@ -56,6 +58,7 @@ export function EditorShell({ design, userId, brand }: Props & { userId: string;
             <ContextToolbar positionOpen={positionOpen} onTogglePosition={() => setPositionOpen((o) => !o)} onOpenUploads={() => setPanel("uploads")} />
             <EmptyHint />
             <BottomBar onShowHelp={() => setHelpOpen(true)} />
+            <PagesBar />
           </main>
           {positionOpen && <PositionPanel onClose={() => setPositionOpen(false)} />}
         </div>
@@ -74,9 +77,10 @@ function useDocumentFonts(store: EditorStore) {
         if (e.type === "text") ensureFont(e.fontFamily);
         if (e.type === "group") load(e.children);
       });
-    load(store.getState().doc.elements);
+    // Fuentes de todas las páginas (para cambiar de página y exportar sin esperas).
+    store.getState().design.pages.forEach((p) => load(p.elements));
     return store.subscribe((s, prev) => {
-      if (s.doc !== prev.doc) load(s.doc.elements);
+      if (s.design !== prev.design) s.design.pages.forEach((p) => load(p.elements));
     });
   }, [store]);
 }
@@ -104,7 +108,7 @@ function TopBar({ design, status }: { design: Props["design"]; status: SaveStatu
     setSavingTemplate(true);
     try {
       // Primero guarda lo último del lienzo, para que la plantilla salga completa.
-      const saved = await saveDesignContent(design.id, store.getState().doc);
+      const saved = await saveDesignContent(design.id, store.getState().design);
       if (!saved.ok) throw new Error(saved.error);
       window.dispatchEvent(new Event("craft:leave-editor")); // miniatura al día
       const r = await saveAsTemplate(design.id);
@@ -194,6 +198,7 @@ function TopBar({ design, status }: { design: Props["design"]; status: SaveStatu
         <Tag color={kindColor(design.kind)} className="hidden xl:inline-flex">
           {kindLabel(design.kind)} · {design.width}×{design.height}
         </Tag>
+        <PresentButton />
         <ExportMenu title={title} kind={design.kind} />
       </div>
     </header>

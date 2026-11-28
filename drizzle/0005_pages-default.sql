@@ -1,0 +1,1 @@
+ALTER TABLE "designs" ALTER COLUMN "data" SET DEFAULT '{"version":2,"pages":[{"id":"p1","background":"#ffffff","elements":[]}]}'::jsonb;

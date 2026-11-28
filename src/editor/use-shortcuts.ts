@@ -72,6 +72,8 @@ export function useShortcuts(store: EditorStore, extra: { onShowHelp?: () => voi
       "$mod+Shift+KeyG": k(() => s().ungroup()),
       "$mod+Shift+Period": k(() => s().updateElements(s().selectedIds, (e) => (e.type === "text" ? { fontSize: e.fontSize + 2 } : {}), { mergeKey: "fontsize" })),
       "$mod+Shift+Comma": k(() => s().updateElements(s().selectedIds, (e) => (e.type === "text" ? { fontSize: Math.max(1, e.fontSize - 2) } : {}), { mergeKey: "fontsize" })),
+      "Alt+ArrowDown": k(() => s().goToPage(s().pageIndex + 1)),
+      "Alt+ArrowUp": k(() => s().goToPage(s().pageIndex - 1)),
       "Shift+Digit1": k(() => s().fitToScreen()),
       "Shift+Digit0": k(() => s().zoomTo(1)),
       "$mod+Equal": k(() => s().zoomBy(1.25)),
