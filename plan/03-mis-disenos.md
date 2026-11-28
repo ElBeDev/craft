@@ -32,7 +32,7 @@ Tomados de [docs/08-plantillas/](../docs/08-plantillas/): post cuadrado 1080×10
 - [x] 3.8 Estado vacío con una llamada a crear el primer diseño, y esqueletos de carga
 - [x] 3.9 `/design/[id]`: si el diseño no es del usuario, 404. Muestra la barra del editor con el título editable y un lienzo en blanco del tamaño correcto (el editor real llega en la meta 4)
 - [x] 3.10 Verificar: el usuario A no puede abrir, renombrar ni borrar diseños de B (probar con dos cuentas autorizadas)
-- [x] 3.11 `npm run build` sin errores, y prueba en preview y en producción
+- [x] 3.11 `npm run build` sin errores, y prueba en producción (el preview no se probó por separado: los pushes van directo a `main`)
 
 ## Resultado (2026-11-27) ✅
 - Migración `drizzle/0001_designs.sql` aplicada (FK a `user` con borrado en cascada; índice `(user_id, updated_at)`)
