@@ -32,7 +32,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | 4 | Editor (4A núcleo → 4E pulido) | [plan/04-editor.md](plan/04-editor.md) · [investigación](plan/04-editor-investigacion.md) | 🟡 4A–4D ✅ · 4E parcial (falta la prueba de rendimiento) |
 | 5 | Imágenes y exportación | [plan/05-imagenes-y-exportacion.md](plan/05-imagenes-y-exportacion.md) | ✅ Hecha |
 | 6 | Más adelante (lista de ideas) | [plan/06-mas-adelante.md](plan/06-mas-adelante.md) | ⚪ Lista |
-| 7 | Plantillas propias y de inicio | [plan/07-plantillas.md](plan/07-plantillas.md) | 🟡 En curso |
+| 7 | Plantillas propias y de inicio | [plan/07-plantillas.md](plan/07-plantillas.md) | ✅ Hecha |
 
 **Orden:** 0 → 1 y 2 en paralelo (la autenticación ya usa el sistema visual) → 3 → 4 → 5 → 6.
 
@@ -83,6 +83,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | Fecha | Qué se hizo | Verificación |
 |---|---|---|
+| 2026-11-27 | Meta 7: plantillas propias (`is_template`) y 8 de inicio; página `/templates`; vista previa SVG con medición real; miniaturas copiadas con Blob `copy()`. Commit `205f44a` | Chrome local (crear, guardar, usar, editar); producción: `/templates` 200, la base confirma que Mis diseños excluye plantillas |
 | 2026-11-27 | Meta 5: Blob privado, subidas, imagen con recorte y ajustes, exportar PNG/JPG/PDF, miniaturas. Commit `3dae03b` | Chrome local (flujo completo); producción con `curl`: aislamiento de archivos y token de subida |
 | 2026-11-27 | Meta 4D: guías magnéticas, grupos (entrar y salir), capas en árbol con reordenar y renombrar, menú contextual; 4E: `prefers-reduced-motion` y guarda de `localStorage` en el servidor | Chrome local: snap al centro exacto, agrupar y desagrupar, menú, renombrar, empujar y deshacer, copiar y pegar; reordenar con eventos simulados |
 | 2026-11-27 | Meta 4A (núcleo: Konva, historial, zoom y paneo, selección, transformador, herramientas, texto en el lugar, autoguardado, atajos) y 4B (barra contextual, panel Posición, selector de color, orden, alinear y distribuir) | Build ✓, lint ✓; flujo completo en Chrome local; persistencia tras recargar |
