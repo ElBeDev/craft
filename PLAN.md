@@ -1,0 +1,84 @@
+# Plan maestro — Craft
+
+Craft es un **sistema de diseño montado en web** (una aplicación, no un sitio informativo) para uso personal. Cada usuario inicia sesión y su trabajo queda guardado. La referencia funcional está en [docs/](docs/README.md) y la referencia visual es [vs-goods.store](https://vs-goods.store/), adaptada a una app (ver [plan/02-sistema-visual.md](plan/02-sistema-visual.md)).
+
+- **Repo:** https://github.com/ElBeDev/craft.git (rama `main`)
+- **Hosting:** Vercel (front y back en el mismo proyecto). Push a `main` → producción; ramas y PR → preview.
+- **Marca:** Craft. No se usan el nombre, logo ni marca de Canva ni de VS/Goods.
+
+---
+
+## 0. Reglas de trabajo (leer siempre antes de tocar algo)
+
+1. **Nada de memoria.** Antes de cada paso, revisar el estado real: este archivo, el plan de la meta en curso, `git status`/`git log`, `package.json`, el código y las variables (`vercel env ls`).
+2. **APIs desde la versión instalada.** Next.js: `node_modules/next/dist/docs/`. Better Auth, Drizzle y Neon: docs de la versión del lockfile.
+3. **Al terminar cada tarea:** marcar `[x]` en el archivo de la meta, actualizar la tabla de metas de abajo, agregar una línea a la **Bitácora** con la verificación y anotar decisiones nuevas.
+4. **Verificar, no suponer.** Una tarea se marca hecha solo después de probarla (comando, navegador o respuesta de la API).
+5. **Secretos fuera del repo.** `.env*` en `.gitignore`; los secretos viven en Vercel y se bajan con `vercel env pull`.
+6. **Commits pequeños** por tarea. Nunca hacer push de un build roto a `main`.
+
+---
+
+## 1. Metas
+
+Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "listo".
+
+| # | Meta | Archivo | Estado |
+|---|---|---|---|
+| 0 | Infraestructura: repo, app base, Vercel, base de datos | [plan/00-infraestructura.md](plan/00-infraestructura.md) | 🟡 En curso |
+| 1 | Inicio de sesión y cuentas | [plan/01-autenticacion.md](plan/01-autenticacion.md) | ⚪ Pendiente |
+| 2 | Sistema visual y estructura de la app | [plan/02-sistema-visual.md](plan/02-sistema-visual.md) | ⚪ Pendiente |
+| 3 | Mis diseños (panel principal) | [plan/03-mis-disenos.md](plan/03-mis-disenos.md) | ⚪ Pendiente |
+| 4 | Editor básico | [plan/04-editor.md](plan/04-editor.md) | ⚪ Pendiente |
+| 5 | Imágenes y exportación | [plan/05-imagenes-y-exportacion.md](plan/05-imagenes-y-exportacion.md) | ⚪ Pendiente |
+| 6 | Más adelante: plantillas, marca, IA, presentaciones | [plan/06-mas-adelante.md](plan/06-mas-adelante.md) | ⚪ Pendiente |
+
+**Orden:** 0 → 1 y 2 en paralelo (la autenticación ya usa el sistema visual) → 3 → 4 → 5 → 6.
+
+**Hito 1 (primera versión usable):** metas 0 a 3. En producción se puede iniciar sesión, crear un diseño, cerrar sesión, volver a entrar y ver el diseño ahí, con la interfaz ya en el estilo de Craft.
+
+---
+
+## 2. Estado actual
+
+| Cosa | Estado | Cómo se verificó |
+|---|---|---|
+| Carpeta local `/Volumes/work/craft` | `docs/`, `plan/`, `PLAN.md`, `CLAUDE.md`, `canva-servicios.md` | `ls` |
+| Repo GitHub `ElBeDev/craft` | Vacío al 2026-11-27 | `git ls-remote` |
+| Node / npm | Node 26.3.1, npm 11.16.0 (sin pnpm ni `gh`) | `node -v`, `npm -v` |
+| Vercel CLI | 68.0.0, sesión `elbedev` | `vercel whoami` |
+| Conexión a Vercel | ✅ (antes la bloqueaba Cloudflare WARP; si vuelve a fallar, revisar WARP) | `vercel whoami` |
+| Plugin de Vercel para el agente | `vercel@claude-plugins-official` 0.56.0 activo | `~/.claude/settings.json` |
+| MCP de Vercel | Configurado (`https://mcp.vercel.com`); **falta OAuth** (`/mcp` → vercel). Opcional | `~/.claude.json` |
+
+---
+
+## 3. Stack y decisiones
+
+| Área | Decisión | Por qué |
+|---|---|---|
+| Framework | **Next.js 16 (App Router) + TypeScript** | Front y back en un solo proyecto, nativo en Vercel |
+| Estilos | **Tailwind CSS** con tokens propios (ver meta 2) | Rápido para construir la UI del sistema |
+| Base de datos | **Neon Postgres** vía Vercel Marketplace | Provisionado desde Vercel, `DATABASE_URL` automático |
+| ORM | **Drizzle ORM** | Esquema tipado; Better Auth tiene adaptador |
+| Autenticación | **Better Auth** (correo + contraseña) | Usuarios, sesiones y diseños en la misma base; sin otro proveedor |
+| Quién se registra | **Lista blanca** `ALLOWED_EMAILS` | App personal |
+| Archivos subidos | **Vercel Blob** (meta 5) | Imágenes dentro de los diseños |
+| Runtime | Node.js (Fluid Compute), sin `edge` | Edge está deprecado en Vercel |
+| Paquetes | npm | Es el instalado |
+
+### Decisiones pendientes
+- [ ] Librería del lienzo (meta 4): `react-konva` o Fabric.js
+- [ ] Tipografía definitiva de la UI (meta 2): se propone Geist o una alternativa libre parecida a una grotesca geométrica
+
+---
+
+## 4. Bitácora
+
+| Fecha | Qué se hizo | Verificación |
+|---|---|---|
+| 2026-11-27 | El plan se dividió en metas (`plan/00` a `plan/06`) y se agregó la dirección visual inspirada en vs-goods.store | Revisión de la página en el navegador: colores, radios y tipografía obtenidos de los estilos calculados |
+| 2026-11-27 | Setup de Vercel según https://vercel.com/get-started.md: CLI 68.0.0 con sesión `elbedev`; plugin ya instalado; MCP configurado, falta OAuth. No se creó proyecto | `vercel whoami`, revisión de configs |
+| 2026-11-27 | La CLI fallaba por Cloudflare WARP (`76.76.21.21` daba timeout por `utun9`); el usuario lo resolvió | `curl`, `fetch` de Node, `route -n get` |
+| 2026-11-27 | Se creó el plan inicial. Repo GitHub vacío; carpeta local sin git | `git ls-remote` |
+| 2026-11-27 | Documentación de referencia en `docs/` (62 archivos) | Script de enlaces: 0 rotos |
