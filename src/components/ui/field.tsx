@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 
 export function inputClasses(className?: string) {
   return cn(
-    "h-11 w-full rounded-control border border-line bg-surface-muted px-3 text-[15px] text-ink",
+    "rounded-control border border-line bg-surface-muted px-3 text-[15px] text-ink",
     "placeholder:text-ink-faint transition focus:border-ink focus:bg-surface focus:outline-none",
     "aria-[invalid=true]:border-danger",
     className,
@@ -29,7 +29,7 @@ export function Field({ label, hint, error, className, id, ...props }: FieldProp
       </label>
       <input
         id={inputId}
-        className={inputClasses(className)}
+        className={inputClasses(cn("h-11 w-full", className))}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         {...props}

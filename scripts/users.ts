@@ -4,6 +4,7 @@
  *   npm run user:create   -- <usuario> <contraseña> [nombre]
  *   npm run user:list
  *   npm run user:password -- <usuario> <nueva-contraseña>
+ *   npm run user:delete   -- <usuario>   (borra también sus diseños)
  *
  * Usa la misma base de datos que la app (DATABASE_URL de .env.local).
  */
@@ -64,8 +65,18 @@ async function main() {
       console.log(`✓ Contraseña actualizada para ${username}; sus sesiones se cerraron.`);
       break;
     }
+    case "delete": {
+      const [username] = args;
+      if (!username) throw new Error("Uso: user:delete -- <usuario>");
+      const user = await findByUsername(username);
+      if (!user) throw new Error(`No existe el usuario "${username}".`);
+      // Las sesiones, cuentas y diseños se borran en cascada.
+      await db.delete(schema.user).where(eq(schema.user.id, user.id));
+      console.log(`✓ Usuario ${username} eliminado junto con sus datos.`);
+      break;
+    }
     default:
-      throw new Error("Comandos: create | list | password");
+      throw new Error("Comandos: create | list | password | delete");
   }
 }
 
