@@ -1,22 +1,76 @@
-# Meta 4 — Editor básico
+# Meta 4 — Editor
 
-**Objetivo:** abrir un diseño y editarlo de verdad, con autoguardado. Referencia funcional: [docs/07-editor/](../docs/07-editor/).
+**Objetivo:** un editor intuitivo, rápido y útil para diseños de una página, a la altura de los editores especializados. Los patrones y la investigación están en [04-editor-investigacion.md](04-editor-investigacion.md); la referencia funcional está en [docs/07-editor/](../docs/07-editor/).
 
-**Depende de:** meta 3.
+**Depende de:** meta 3. Las imágenes y la exportación quedan para la meta 5.
 
-## Decisión previa
-- [ ] 4.0 Elegir la librería del lienzo con una prueba pequeña: `react-konva` contra Fabric.js. Criterios: rendimiento con 100+ elementos, transformaciones (mover, escalar, rotar), texto editable en el lienzo, serialización a JSON, exportación a imagen y mantenimiento activo. Anotar la decisión en PLAN.md
+## Decisiones técnicas
+- [x] 4.0 **Librería del lienzo: Konva 10.11 + react-konva 19.3.2** (MIT). Polotno, el editor comercial más parecido a Canva, está hecho sobre Konva, lo que valida la elección. Fabric 7 se descartó porque se lleva peor con el estado de React; Polotno y tldraw, por licencia (ver la investigación)
+- **Estado:** zustand 5. Un solo store del editor con el documento, la selección, la herramienta, la vista y el historial
+- **Historial propio:** instantáneas del documento al confirmar cada acción, no en cada cuadro de un arrastre. Máximo 200 pasos
+- **Otras librerías:** `react-colorful` (selector de color), `tinykeys` (atajos), `lucide-react` (íconos) y `nanoid` (ids). Todas MIT o ISC
+- **Carga:** el lienzo es solo de cliente: `next/dynamic` con `ssr: false` desde un Client Component (doc `lazy-loading.md` de Next 16.4)
+- **Guardado:** Server Action `saveDesignContent(id, data)` con validación y límite de tamaño, debounce de 1 s, indicador de tres estados y aviso al salir con cambios pendientes
 
-## Alcance
-- [ ] 4.1 Lienzo con zoom (ajustar, 50–400 %), desplazamiento y fondo del diseño
-- [ ] 4.2 Selección simple y múltiple; mover, redimensionar y rotar con guías de alineación
-- [ ] 4.3 Texto: fuente, tamaño, peso, color, alineación, interlineado y espaciado ([docs/07-editor/texto-y-tipografia.md](../docs/07-editor/texto-y-tipografia.md))
-- [ ] 4.4 Formas (rectángulo, círculo, línea) con relleno, borde y radio
-- [ ] 4.5 Panel de capas: orden, agrupar, bloquear y ocultar ([docs/07-editor/capas-y-organizacion.md](../docs/07-editor/capas-y-organizacion.md))
-- [ ] 4.6 Panel de propiedades contextual a la derecha
-- [ ] 4.7 Deshacer y rehacer; atajos básicos (copiar, pegar, duplicar, borrar, flechas)
-- [ ] 4.8 Autoguardado con debounce en `designs.data`, con indicador "Guardado / Guardando…" y aviso si falla
-- [ ] 4.9 Esquema del JSON del lienzo versionado (`version: 1`) para poder migrarlo después
+## Modelo del documento (`designs.data`, `version: 1`)
+```ts
+type DesignData = { version: 1; background: string; elements: Element[] }
+type Base = { id; type; name?; x; y; rotation; opacity; locked?; hidden? }
+type TextEl    = Base & { type: "text"; text; width; autoWidth; fontFamily; fontSize; fontWeight; fontStyle; fill; align; lineHeight; letterSpacing; textTransform? }
+type RectEl    = Base & { type: "rect"; width; height; fill; stroke; strokeWidth; cornerRadius }
+type EllipseEl = Base & { type: "ellipse"; width; height; fill; stroke; strokeWidth }
+type LineEl    = Base & { type: "line"; points: number[]; stroke; strokeWidth; dash? }
+type GroupEl   = Base & { type: "group"; children: Element[] }
+// image (meta 5)
+```
+Se valida al cargar y al guardar (`parseDesignData`). Las versiones futuras se migran desde `version`.
+
+## Etapas
+
+### 4A — Núcleo del lienzo
+- [ ] Modelo, validación y store con historial (deshacer y rehacer; un arrastre = un paso)
+- [ ] Lienzo con zoom hacia el cursor (Ctrl/⌘ + rueda y pinch), paneo (rueda, Espacio + arrastrar, H), ajustar a pantalla (⇧1) y porcentaje editable abajo
+- [ ] Render de texto, rectángulo, elipse, línea y grupo
+- [ ] Selección: clic, Shift + clic, marco de selección y Esc. Lo bloqueado y oculto no se selecciona en el lienzo
+- [ ] Transformador: Shift mantiene proporción y salta 15° al rotar; Alt escala desde el centro; medidas y ángulo en vivo
+- [ ] Empujar con flechas (1 px; Shift = 10 px), eliminar, duplicar, copiar y pegar
+- [ ] Guardado automático + indicador "Guardando… / Guardado / Sin conexión" + aviso al salir
+- **Acepta si:** creas formas y texto, los mueves, transformas y deshaces; recargas la página y todo sigue igual
+
+### 4B — Herramientas, paneles y barra contextual
+- [ ] Riel izquierdo (Texto, Elementos, Capas) con panel plegable
+- [ ] Panel Texto: Título, Subtítulo y Cuerpo, más combinaciones prediseñadas. Clic inserta al centro y arrastrar coloca donde se suelta
+- [ ] Panel Elementos: formas básicas y líneas, con la misma inserción
+- [ ] Herramientas con atajo: V, T, R, O, L. T y clic = texto de ancho automático; T y arrastrar = texto de ancho fijo; R/O/L dibujan arrastrando
+- [ ] Barra contextual fija sobre el lienzo, según la selección. Texto: fuente, tamaño, color, negrita, cursiva, alineación, interlineado, espaciado y mayúsculas. Formas: relleno, borde, grosor y radio. Todos: opacidad, orden y bloquear
+- [ ] Panel "Posición" plegable a la derecha: X, Y, W, H, rotación, alinear con la página y entre elementos, y distribuir
+- [ ] Selector de color: HEX, opacidad, recientes y colores del documento
+- [ ] Fondo del diseño editable (clic en vacío → barra contextual del fondo)
+- **Acepta si:** con el ratón y sin atajos se puede hacer un post completo con títulos y formas
+
+### 4C — Texto de primera
+- [ ] Edición en el lugar con doble clic (textarea encima, mismo estilo, Esc o clic fuera confirma)
+- [ ] Asas laterales = ancho y reacomodo; esquinas = escalan el tamaño de fuente
+- [ ] Fuentes: una lista curada de Google Fonts cargada bajo demanda con `FontFace`. El lienzo se vuelve a dibujar cuando la fuente carga
+- [ ] ⇧⌘. / ⇧⌘, cambian el tamaño
+- **Acepta si:** el texto se ve igual en el lienzo y en la edición, sin saltos
+
+### 4D — Precisión y organización
+- [ ] Snapping a bordes y centros de la página y de otros elementos: guías magenta, umbral de 8 px de pantalla, ⌘/Ctrl lo desactiva
+- [ ] Panel de capas: reordenar arrastrando, renombrar con doble clic, ojo y candado, agrupar y desagrupar (⌘G / ⇧⌘G), doble clic entra al grupo
+- [ ] Orden: ⌘] / ⌘[ y ⌥⌘] / ⌥⌘[
+- [ ] Menú contextual (clic derecho) según la selección
+- [ ] Hoja de atajos con "?"
+- **Acepta si:** alinear y ordenar 10 elementos es rápido y predecible
+
+### 4E — Pulido
+- [ ] Rendimiento: capa de contenido separada de la capa de controles, y `listening:false` en guías. Fluido con 200 elementos
+- [ ] Estados vacíos: pista en el lienzo ("Pulsa T para escribir o elige algo del panel")
+- [ ] Accesibilidad: foco visible en paneles, `prefers-reduced-motion` y botones con `aria-label`
+- [ ] Prueba completa en producción
+
+## Para después (metas 5 y 6)
+Imágenes, marcos y recorte; reemplazar imagen arrastrando; medir distancias con Alt; paleta de comandos (⌘K o "/"); cuentagotas; paleta de marca; páginas; historial de versiones; degradados; reglas y guías; cola local sin conexión.
 
 ## Listo cuando
-Se crea un diseño con texto y formas, se recarga la página y queda igual.
+Las etapas 4A–4D están completas y probadas en producción, y hacer un post con varios textos y formas se siente fluido y predecible.

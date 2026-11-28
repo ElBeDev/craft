@@ -29,7 +29,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | 1 | Inicio de sesión y cuentas | [plan/01-autenticacion.md](plan/01-autenticacion.md) | ✅ Hecha (faltan los 2 usuarios reales) |
 | 2 | Sistema visual y estructura de la app | [plan/02-sistema-visual.md](plan/02-sistema-visual.md) | 🟡 Casi; faltan `/dev/ui`, revisar en móvil y comparar tipografía |
 | 3 | Mis diseños (panel principal) | [plan/03-mis-disenos.md](plan/03-mis-disenos.md) | ✅ Hecha — **Hito 1 alcanzado** |
-| 4 | Editor básico | [plan/04-editor.md](plan/04-editor.md) | 🟡 Siguiente |
+| 4 | Editor (4A núcleo → 4E pulido) | [plan/04-editor.md](plan/04-editor.md) · [investigación](plan/04-editor-investigacion.md) | 🟡 En curso: 4A |
 | 5 | Imágenes y exportación | [plan/05-imagenes-y-exportacion.md](plan/05-imagenes-y-exportacion.md) | ⚪ Pendiente |
 | 6 | Más adelante: plantillas, marca, IA, presentaciones | [plan/06-mas-adelante.md](plan/06-mas-adelante.md) | ⚪ Pendiente |
 
@@ -72,7 +72,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | Paquetes | npm | Es el instalado |
 
 ### Decisiones pendientes
-- [ ] Librería del lienzo (meta 4): `react-konva` o Fabric.js
+- [x] Librería del lienzo (meta 4): **Konva 10.11 + react-konva 19.3.2**, con zustand, react-colorful, tinykeys y lucide-react (ver `plan/04-editor-investigacion.md`)
 - [ ] Tipografía definitiva de la UI (meta 2): **Geist provisional**; falta compararla
 
 ---
@@ -81,6 +81,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | Fecha | Qué se hizo | Verificación |
 |---|---|---|
+| 2026-11-27 | Investigación de editores (Canva, Figma, Express, Kittl, Penpot, Polotno, Photopea, tldraw) y de repos de GitHub; meta 4 replanteada en etapas 4A–4E. Polotno descartado por licencia comercial | Licencias leídas de `LICENSE` y npm; peers de react-konva = React ^19.3.0 |
 | 2026-11-27 | Meta 3 (Hito 1): tabla `designs`; crear (6 formatos + personalizado), listar, buscar, ordenar, renombrar, duplicar y eliminar; editor con título y lienzo vacío; Dialog, Toast y 404. Commit `ba5097a` | Chrome local (flujo completo); aislamiento con usuario temporal; producción con `curl`; `vercel logs` sin errores |
 | 2026-11-27 | Metas 1 y 2 (base): Better Auth con usuario y contraseña, sin registro; usuario `demo`; tokens y componentes; `/sign-in`, `/dashboard` (vista previa) y `/account`. Commit `c6f5d5c` | Build ✓, lint ✓; pruebas en Chrome local; en producción con `curl`: auth ✓, sign-up 400, rate limit 429 |
 | 2026-11-27 | Primer deploy de producción por Git (https://craft-delta-nine.vercel.app); `BETTER_AUTH_URL` en Production. Se leyó la guía de auth con Cache Components de Next 16.4.6 y se anotó en `plan/01` | `vercel ls` → Ready; `curl` → 200 |
