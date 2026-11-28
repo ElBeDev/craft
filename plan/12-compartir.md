@@ -38,6 +38,7 @@
   - Imagen del diseño por `/api/share` → 200; **otra subida del mismo usuario → 404**; ruta con `..` → 404.
   - El editor sin sesión sigue redirigiendo a `/sign-in` (307).
   - Desactivar → la página muestra "Este enlace no está disponible" y la imagen da 404. Reactivar → token distinto.
+- **Producción** (https://craft-delta-nine.vercel.app, sin cookies): visor 200 e idéntico en Chrome; imagen del diseño 200; otra subida 404; imagen con el enlace desactivado 404; `/api/files` sin sesión sigue en 401. Logs sin errores. Commit `291b674`. Al terminar, el enlace de prueba se desactivó.
 - **Nota:** como la página se transmite en streaming (Cache Components), un token inválido muestra la pantalla 404 propia, pero el código HTTP es 200 (comportamiento documentado de Next al llamar `notFound()` dentro de `<Suspense>`). La página lleva `noindex`.
 - **Pendiente opcional:** modo presentación en el visor y el título del diseño en la pestaña del navegador.
 
