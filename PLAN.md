@@ -11,7 +11,7 @@ Craft es un **sistema de diseño montado en web** (una aplicación, no un sitio 
 ## 0. Reglas de trabajo (leer siempre antes de tocar algo)
 
 1. **Nada de memoria.** Antes de cada paso, revisar el estado real: este archivo, el plan de la meta en curso, `git status`/`git log`, `package.json`, el código y las variables (`vercel env ls`).
-2. **APIs desde la versión instalada.** Next.js: `node_modules/next/dist/docs/`. Better Auth, Drizzle y Neon: docs de la versión del lockfile.
+2. **APIs desde la versión instalada.** Next.js: `node_modules/next/dist/docs/` (ojo: `cacheComponents` y `partialPrefetching` están activos). Better Auth, Drizzle y Neon: docs de la versión del lockfile.
 3. **Al terminar cada tarea:** marcar `[x]` en el archivo de la meta, actualizar la tabla de metas de abajo, agregar una línea a la **Bitácora** con la verificación y anotar decisiones nuevas.
 4. **Verificar, no suponer.** Una tarea se marca hecha solo después de probarla (comando, navegador o respuesta de la API).
 5. **Secretos fuera del repo.** `.env*` en `.gitignore`; los secretos viven en Vercel y se bajan con `vercel env pull`.
@@ -25,9 +25,9 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | # | Meta | Archivo | Estado |
 |---|---|---|---|
-| 0 | Infraestructura: repo, app base, Vercel, base de datos | [plan/00-infraestructura.md](plan/00-infraestructura.md) | 🟡 En curso |
-| 1 | Inicio de sesión y cuentas | [plan/01-autenticacion.md](plan/01-autenticacion.md) | ⚪ Pendiente |
-| 2 | Sistema visual y estructura de la app | [plan/02-sistema-visual.md](plan/02-sistema-visual.md) | ⚪ Pendiente |
+| 0 | Infraestructura: repo, app base, Vercel, base de datos | [plan/00-infraestructura.md](plan/00-infraestructura.md) | ✅ Hecha (falta solo `ALLOWED_EMAILS`) |
+| 1 | Inicio de sesión y cuentas | [plan/01-autenticacion.md](plan/01-autenticacion.md) | 🟡 Siguiente |
+| 2 | Sistema visual y estructura de la app | [plan/02-sistema-visual.md](plan/02-sistema-visual.md) | 🟡 Siguiente |
 | 3 | Mis diseños (panel principal) | [plan/03-mis-disenos.md](plan/03-mis-disenos.md) | ⚪ Pendiente |
 | 4 | Editor básico | [plan/04-editor.md](plan/04-editor.md) | ⚪ Pendiente |
 | 5 | Imágenes y exportación | [plan/05-imagenes-y-exportacion.md](plan/05-imagenes-y-exportacion.md) | ⚪ Pendiente |
@@ -45,6 +45,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 |---|---|---|
 | Carpeta local `/Volumes/work/craft` | App Next.js + `docs/`, `plan/`, `PLAN.md`, `CLAUDE.md`; repo git en `main` | `ls`, `git status` |
 | Repo GitHub `ElBeDev/craft` | `main` con el commit inicial | `git push` |
+| Producción | https://craft-delta-nine.vercel.app | `curl` → HTTP 200 |
 | Proyecto Vercel | `craft` en el equipo Hobby `bernardps-projects-7a5c462a`, conectado a GitHub | `vercel link` |
 | Base de datos | Neon `craft-db` (`DATABASE_URL` en los 3 entornos) | `vercel env ls` |
 | Node / npm | Node 26.3.1, npm 11.16.0 (sin pnpm ni `gh`) | `node -v`, `npm -v` |
@@ -79,6 +80,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | Fecha | Qué se hizo | Verificación |
 |---|---|---|
+| 2026-11-27 | Primer deploy de producción por Git (https://craft-delta-nine.vercel.app); `BETTER_AUTH_URL` en Production. Se leyó la guía de auth con Cache Components de Next 16.4.6 y se anotó en `plan/01` | `vercel ls` → Ready; `curl` → 200 |
 | 2026-11-27 | Meta 0: app Next 16.4.6 generada y subida a GitHub; proyecto Vercel `craft` creado y conectado al repo; Neon `craft-db` provisionado; `BETTER_AUTH_SECRET` en los 3 entornos | `npm run build` ✓, `git push` ✓, `vercel env ls` (solo nombres) |
 | 2026-11-27 | El plan se dividió en metas (`plan/00` a `plan/06`) y se agregó la dirección visual inspirada en vs-goods.store | Revisión de la página en el navegador: colores, radios y tipografía obtenidos de los estilos calculados |
 | 2026-11-27 | Setup de Vercel según https://vercel.com/get-started.md: CLI 68.0.0 con sesión `elbedev`; plugin ya instalado; MCP configurado, falta OAuth. No se creó proyecto | `vercel whoami`, revisión de configs |

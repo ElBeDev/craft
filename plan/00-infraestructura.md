@@ -20,10 +20,10 @@
 - [ ] 0.9 Variables en Vercel:
   - ✅ `DATABASE_URL`: la crea Neon (recurso `craft-db`)
   - ✅ `BETTER_AUTH_SECRET`: `openssl rand -base64 32`, en Production, Preview y Development (tipo Secret)
-  - `BETTER_AUTH_URL`: dominio de producción, **solo en Production**
-  - `ALLOWED_EMAILS`: correo(s) autorizados (los define el usuario)
+  - ✅ `BETTER_AUTH_URL`: `https://craft-delta-nine.vercel.app`, **solo en Production**
+  - ⏳ `ALLOWED_EMAILS`: correo(s) autorizados. **Pendiente: el usuario debe decir cuáles**
 - [x] 0.10 `vercel env pull .env.local --yes` y confirmar los nombres con `vercel env ls` (sin imprimir valores)
-- [ ] 0.11 Verificar que el deploy de producción carga en la URL de Vercel
+- [x] 0.11 Verificar que el deploy de producción carga en la URL de Vercel
 
 ## Listo cuando
 - La app base se ve en la URL de producción de Vercel.
@@ -34,6 +34,7 @@
 - Next.js **16.4.6**, React **19.3.0**, Tailwind **4.3.3** (`@tailwindcss/turbopack`), TypeScript 5, ESLint 9. Generado con `create-next-app@latest`; el `AGENTS.md` de Next se importa desde `CLAUDE.md`
 - Commit inicial `4d0811d` en `origin/main`
 - Proyecto Vercel `bernardps-projects-7a5c462a/craft` (Hobby), repo de GitHub conectado
+- Producción: **https://craft-delta-nine.vercel.app** (deploy `craft-1r3kzoae6`, build de 20s, HTTP 200). Alias de rama: `craft-git-main-bernardps-projects-7a5c462a.vercel.app`
 - Neon `craft-db` conectado a los 3 entornos. También creó `NEON_AUTH_BASE_URL` y `VITE_NEON_AUTH_URL` (Neon Auth), que **no** usamos porque la auth es Better Auth propia
 
 ## Notas

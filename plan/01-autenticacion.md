@@ -17,6 +17,17 @@
    - Con sesión, `/sign-in` y `/sign-up` redirigen a `/dashboard`.
 6. **Límite de intentos:** usar el rate limit de Better Auth en los endpoints de inicio de sesión y registro, guardado en la base de datos, porque en memoria no funciona entre instancias.
 
+## Notas técnicas (verificadas en la documentación de Next 16.4.6)
+El proyecto tiene `cacheComponents: true` y `partialPrefetching: true` (vienen por defecto en `next.config.ts`). Según `node_modules/next/dist/docs/01-app/02-guides/authentication-with-cache-components.md`:
+- **Leer la sesión siempre detrás de un `<Suspense>`.** Leer `cookies()` o `headers()` fuera de un boundary es error de build.
+- **No hacer `await` de la sesión en el nivel superior de un layout:** bloquea todo el segmento. La sesión se lee dentro de un componente envuelto en `<Suspense>`.
+- **`getCurrentUser()`** con `'use cache: private'` (puede leer `cookies()` y `headers()`; se cachea solo en el navegador) y `redirect('/sign-in')` si no hay sesión. Devuelve un usuario reducido `{ id, name, email }`, nunca la sesión cruda.
+- **Datos por usuario:** la función exportada resuelve el usuario y llama a una función **no exportada** con `'use cache'` + `cacheTag('designs:<userId>')`, recibiendo solo el `userId`. Así nadie puede pedir los datos de otro.
+- **Server Actions:** volver a leer la sesión dentro de cada acción y llamar a `updateTag()` después de cambiar datos.
+- **Nada de `export const runtime`:** Cache Components exige el runtime de Node.
+- **Para compartir el usuario con Client Components:** pasar la promesa por un contexto y leerla con `use()`.
+- No poner correos ni secretos en las claves de caché ni en los tags; usar el `userId`.
+
 ## Tareas
 
 ### Servidor
