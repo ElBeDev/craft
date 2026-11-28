@@ -27,6 +27,8 @@ export const designs = pgTable(
     thumbnailUrl: text("thumbnail_url"),
     /** Meta 7: las plantillas propias son diseños con esta marca. */
     isTemplate: boolean("is_template").notNull().default(false),
+    /** Meta 12: token del enlace de solo lectura (`/v/<token>`); null = no compartido. */
+    shareToken: text("share_token").unique(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },

@@ -69,7 +69,7 @@ export async function getMyDesign(id: string) {
   if (!isDesignId(id)) return null;
   const user = await getCurrentUser();
   const [row] = await db
-    .select({ ...summaryColumns, data: designs.data })
+    .select({ ...summaryColumns, data: designs.data, shareToken: designs.shareToken })
     .from(designs)
     .where(and(eq(designs.id, id), eq(designs.userId, user.id)))
     .limit(1);

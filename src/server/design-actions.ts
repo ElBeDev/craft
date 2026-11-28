@@ -1,5 +1,6 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { copy, del } from "@vercel/blob";
 import { and, eq, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
@@ -227,4 +228,25 @@ export async function resizeDesignTo(id: string, target: { kind: string; width?:
     .where(and(eq(designs.id, id), eq(designs.userId, userId)));
   await del(`thumbnails/${userId}/${id}.png`).catch(() => {});
   redirect(`/design/${id}?r=${Date.now()}`);
+}
+
+/**
+ * Meta 12: activa o desactiva el enlace de solo lectura. Al activar se crea
+ * un token nuevo (144 bits); al desactivar se borra y el enlace deja de
+ * funcionar. Devuelve el token vigente (o null).
+ */
+export async function setDesignSharing(id: string, enabled: boolean): Promise<ActionResult & { token?: string | null }> {
+  const userId = await requireUserId();
+  if (!isDesignId(id)) return { ok: false, error: "Diseño no encontrado." };
+  const where = and(eq(designs.id, id), eq(designs.userId, userId));
+  if (enabled) {
+    const [cur] = await db.select({ token: designs.shareToken }).from(designs).where(where).limit(1);
+    if (!cur) return { ok: false, error: "Diseño no encontrado." };
+    if (cur.token) return { ok: true, token: cur.token };
+  }
+  const token = enabled ? randomBytes(18).toString("base64url") : null;
+  // No cambia updatedAt: compartir no es editar el diseño.
+  const updated = await db.update(designs).set({ shareToken: token }).where(where).returning({ token: designs.shareToken });
+  if (!updated.length) return { ok: false, error: "Diseño no encontrado." };
+  return { ok: true, token: updated[0].token };
 }

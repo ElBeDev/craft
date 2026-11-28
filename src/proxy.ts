@@ -15,6 +15,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Todo excepto /sign-in, la API de auth, los internos de Next y archivos estáticos.
-  matcher: ["/((?!sign-in|api/auth|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt)$).*)"],
+  // Todo excepto /sign-in, la API de auth, lo compartido por enlace (/v y /api/share, meta 12),
+  // los internos de Next y archivos estáticos.
+  matcher: ["/((?!sign-in|api/auth|v/|api/share/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt)$).*)"],
 };

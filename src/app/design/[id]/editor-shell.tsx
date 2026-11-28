@@ -21,6 +21,7 @@ import { ExportMenu } from "@/editor/ui/export-menu";
 import { PagesBar } from "@/editor/ui/pages-bar";
 import { PresentButton } from "@/editor/ui/presenter";
 import { ResizeButton } from "@/editor/ui/resize-dialog";
+import { ShareMenu } from "@/editor/ui/share-menu";
 import { useAutosave, type SaveStatus } from "@/editor/use-autosave";
 import { useThumbnail } from "@/editor/use-thumbnail";
 import { useShortcuts } from "@/editor/use-shortcuts";
@@ -33,7 +34,7 @@ import { renameDesign, saveAsTemplate, saveDesignContent } from "@/server/design
 const EditorCanvas = dynamic(() => import("@/editor/canvas/canvas"), { ssr: false });
 
 type Props = {
-  design: { id: string; title: string; kind: string; width: number; height: number; updatedAt: string; isTemplate: boolean; data: DesignData };
+  design: { id: string; title: string; kind: string; width: number; height: number; updatedAt: string; isTemplate: boolean; shareToken: string | null; data: DesignData };
 };
 
 export function EditorShell({ design, userId, brand }: Props & { userId: string; brand: BrandKit }) {
@@ -206,6 +207,7 @@ function TopBar({ design, status }: { design: Props["design"]; status: SaveStatu
         </Tag>
         <ResizeButton />
         <PresentButton />
+        <ShareMenu designId={design.id} initialToken={design.shareToken} />
         <ExportMenu title={title} kind={design.kind} />
       </div>
     </header>
