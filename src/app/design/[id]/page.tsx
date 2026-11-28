@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Skeleton } from "@/components/ui/misc";
 import { EMPTY_DESIGN, parseDesignData } from "@/editor/model";
 import { getCurrentUser } from "@/lib/session";
+import { getMyBrand } from "@/server/brand";
 import { getMyDesign } from "@/server/designs";
 import { EditorShell } from "./editor-shell";
 
@@ -19,12 +20,13 @@ export default function DesignPage({ params }: PageProps<"/design/[id]">) {
 
 async function Editor({ params }: { params: PageProps<"/design/[id]">["params"] }) {
   const { id } = await params;
-  const [design, user] = await Promise.all([getMyDesign(id), getCurrentUser()]);
+  const [design, user, brand] = await Promise.all([getMyDesign(id), getCurrentUser(), getMyBrand()]);
   // Si no existe o es de otro usuario: 404, sin revelar cuál de los dos.
   if (!design) notFound();
   return (
     <EditorShell
       userId={user.id}
+      brand={brand}
       design={{
         id: design.id,
         title: design.title,

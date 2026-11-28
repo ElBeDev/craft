@@ -7,7 +7,7 @@ import { PopoverLink, SignOutButton } from "./app-shell-client";
 const NAV = [
   { href: "/dashboard", label: "Mis diseños", ready: true },
   { href: "/templates", label: "Plantillas", ready: true },
-  { href: "#", label: "Marca", ready: false },
+  { href: "/brand", label: "Marca", ready: true },
   { href: "#", label: "Subidas", ready: false },
 ];
 

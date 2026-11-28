@@ -21,6 +21,7 @@ import { ExportMenu } from "@/editor/ui/export-menu";
 import { useAutosave, type SaveStatus } from "@/editor/use-autosave";
 import { useThumbnail } from "@/editor/use-thumbnail";
 import { useShortcuts } from "@/editor/use-shortcuts";
+import type { BrandKit } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { kindColor, kindLabel } from "@/lib/formats";
 import { renameDesign, saveAsTemplate, saveDesignContent } from "@/server/design-actions";
@@ -32,8 +33,8 @@ type Props = {
   design: { id: string; title: string; kind: string; width: number; height: number; updatedAt: string; isTemplate: boolean; data: DesignData };
 };
 
-export function EditorShell({ design, userId }: Props & { userId: string }) {
-  const [store] = useState(() => createEditorStore({ designId: design.id, userId, width: design.width, height: design.height, doc: design.data }));
+export function EditorShell({ design, userId, brand }: Props & { userId: string; brand: BrandKit }) {
+  const [store] = useState(() => createEditorStore({ designId: design.id, userId, brand, width: design.width, height: design.height, doc: design.data }));
   const status = useAutosave(store);
   useThumbnail(store, status);
   const [panel, setPanel] = useState<PanelKey | null>("text");

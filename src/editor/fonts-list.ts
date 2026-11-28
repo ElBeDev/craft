@@ -1,0 +1,23 @@
+/** Fuentes curadas de Google Fonts (cliente y servidor). */
+export const FONTS = [
+  "Inter",
+  "Roboto",
+  "Montserrat",
+  "Poppins",
+  "Space Grotesk",
+  "DM Sans",
+  "Archivo Black",
+  "Bebas Neue",
+  "Anton",
+  "Oswald",
+  "Playfair Display",
+  "DM Serif Display",
+  "Lora",
+  "Merriweather",
+  "Libre Baskerville",
+  "Caveat",
+  "Pacifico",
+  "Lobster",
+  "Permanent Marker",
+  "Space Mono",
+] as const;

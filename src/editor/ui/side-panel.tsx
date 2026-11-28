@@ -1,19 +1,21 @@
 "use client";
 
-import { Layers, Shapes, Type, Upload, X } from "lucide-react";
+import { Layers, Palette, Shapes, Type, Upload, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { DND_TYPE, insertItem, type InsertKey } from "../insert";
 import { useEditorStoreApi } from "../store";
+import { BrandPanel } from "./brand-panel";
 import { LayersPanel } from "./layers-panel";
 import { UploadsPanel } from "./uploads-panel";
 
-export type PanelKey = "text" | "elements" | "uploads" | "layers";
+export type PanelKey = "text" | "elements" | "uploads" | "brand" | "layers";
 
 const RAIL: { key: PanelKey; label: string; icon: ReactNode }[] = [
   { key: "text", label: "Texto", icon: <Type size={20} /> },
   { key: "elements", label: "Elementos", icon: <Shapes size={20} /> },
   { key: "uploads", label: "Subidas", icon: <Upload size={20} /> },
+  { key: "brand", label: "Marca", icon: <Palette size={20} /> },
   { key: "layers", label: "Capas", icon: <Layers size={20} /> },
 ];
 
@@ -51,6 +53,7 @@ export function SidePanel({ open, onOpen }: { open: PanelKey | null; onOpen: (k:
             {open === "text" && <TextPanel />}
             {open === "elements" && <ElementsPanel />}
             {open === "uploads" && <UploadsPanel />}
+            {open === "brand" && <BrandPanel />}
             {open === "layers" && <LayersPanel />}
           </div>
         </section>

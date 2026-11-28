@@ -3,6 +3,7 @@
 import { createContext, useContext } from "react";
 import { nanoid } from "nanoid";
 import { createStore, useStore, type StoreApi } from "zustand";
+import { DEFAULT_BRAND, type BrandKit } from "@/lib/brand";
 import {
   cloneWithNewIds,
   findElement,
@@ -27,6 +28,8 @@ export type ExportOptions = { mime: "image/png" | "image/jpeg"; pixelRatio: numb
 export type EditorState = {
   designId: string;
   userId: string;
+  /** Kit de marca del usuario (meta 8). */
+  brand: BrandKit;
   page: { width: number; height: number };
   doc: DesignData;
   /** Se incrementa con cada cambio del documento; el autoguardado lo observa. */
@@ -93,7 +96,7 @@ export const MAX_ZOOM = 8;
 const clampZoom = (s: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, s));
 export const newId = () => nanoid(10);
 
-export function createEditorStore(init: { designId: string; userId: string; width: number; height: number; doc: DesignData }) {
+export function createEditorStore(init: { designId: string; userId: string; width: number; height: number; doc: DesignData; brand?: BrandKit }) {
   return createStore<EditorState>()((set, get) => {
     const commit = (next: DesignData, mergeKey?: string) => {
       const { doc, past, lastMerge } = get();
@@ -120,6 +123,7 @@ export function createEditorStore(init: { designId: string; userId: string; widt
     return {
       designId: init.designId,
       userId: init.userId,
+      brand: init.brand ?? DEFAULT_BRAND,
       exportPage: null,
       replaceImageId: null,
       cropImageId: null,

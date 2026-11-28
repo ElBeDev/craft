@@ -67,6 +67,7 @@ export function ColorPicker({
   // que devuelve un arreglo nuevo en cada render provoca un ciclo infinito.
   const doc = useEditor((s) => s.doc);
   const docColors = useMemo(() => documentColors(doc), [doc]);
+  const brandColors = useEditor((s) => s.brand.colors);
   const hex = value === "transparent" ? "#ffffff" : value;
   const pick = (c: string) => {
     onChange(c);
@@ -108,6 +109,7 @@ export function ColorPicker({
             </button>
           )}
         </div>
+        <Row title="Mi marca" colors={brandColors.map((c) => c.hex)} value={value} onPick={pick} />
         <Row title="Recientes" colors={recentColors} value={value} onPick={pick} />
         <Row title="En este diseño" colors={docColors.filter((c) => c !== "transparent").slice(0, 16)} value={value} onPick={pick} />
         <Row title="Básicos" colors={BASICS} value={value} onPick={pick} />

@@ -5,28 +5,8 @@
  * que hay que esperar a que la fuente cargue y volver a medir el texto.
  */
 
-export const FONTS = [
-  "Inter",
-  "Roboto",
-  "Montserrat",
-  "Poppins",
-  "Space Grotesk",
-  "DM Sans",
-  "Archivo Black",
-  "Bebas Neue",
-  "Anton",
-  "Oswald",
-  "Playfair Display",
-  "DM Serif Display",
-  "Lora",
-  "Merriweather",
-  "Libre Baskerville",
-  "Caveat",
-  "Pacifico",
-  "Lobster",
-  "Permanent Marker",
-  "Space Mono",
-] as const;
+// La lista vive en un módulo neutral para que el servidor también pueda validarla.
+export { FONTS } from "./fonts-list";
 
 const requested = new Set<string>();
 const listeners = new Set<() => void>();

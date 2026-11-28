@@ -52,3 +52,12 @@ export const uploads = pgTable(
   },
   (t) => [index("uploads_user_created_idx").on(t.userId, t.createdAt)],
 );
+
+// Meta 8: kit de marca (uno por usuario).
+export const brandKits = pgTable("brand_kits", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  data: jsonb("data").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
