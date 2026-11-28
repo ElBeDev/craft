@@ -12,6 +12,7 @@ import type { DesignData, Element } from "@/editor/model";
 import { createEditorStore, EditorStoreContext, useEditor, type EditorStore } from "@/editor/store";
 import { TextEditor } from "@/editor/text-editor";
 import { BottomBar } from "@/editor/ui/bottom-bar";
+import { ContextMenu } from "@/editor/ui/context-menu";
 import { ContextToolbar } from "@/editor/ui/context-toolbar";
 import { PositionPanel } from "@/editor/ui/position-panel";
 import { ShortcutsDialog } from "@/editor/ui/shortcuts-dialog";
@@ -55,6 +56,7 @@ export function EditorShell({ design }: Props) {
           {positionOpen && <PositionPanel onClose={() => setPositionOpen(false)} />}
         </div>
       </div>
+      <ContextMenu />
       <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
     </EditorStoreContext>
   );

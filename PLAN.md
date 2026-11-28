@@ -29,7 +29,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | 1 | Inicio de sesión y cuentas | [plan/01-autenticacion.md](plan/01-autenticacion.md) | ✅ Hecha (faltan los 2 usuarios reales) |
 | 2 | Sistema visual y estructura de la app | [plan/02-sistema-visual.md](plan/02-sistema-visual.md) | 🟡 Casi; faltan `/dev/ui`, revisar en móvil y comparar tipografía |
 | 3 | Mis diseños (panel principal) | [plan/03-mis-disenos.md](plan/03-mis-disenos.md) | ✅ Hecha — **Hito 1 alcanzado** |
-| 4 | Editor (4A núcleo → 4E pulido) | [plan/04-editor.md](plan/04-editor.md) · [investigación](plan/04-editor-investigacion.md) | 🟡 4A ✅ 4B ✅ · siguiente: 4C (resto) y 4D |
+| 4 | Editor (4A núcleo → 4E pulido) | [plan/04-editor.md](plan/04-editor.md) · [investigación](plan/04-editor-investigacion.md) | 🟡 4A–4D ✅ · 4E parcial (falta la prueba de rendimiento) |
 | 5 | Imágenes y exportación | [plan/05-imagenes-y-exportacion.md](plan/05-imagenes-y-exportacion.md) | ⚪ Pendiente |
 | 6 | Más adelante: plantillas, marca, IA, presentaciones | [plan/06-mas-adelante.md](plan/06-mas-adelante.md) | ⚪ Pendiente |
 
@@ -81,6 +81,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | Fecha | Qué se hizo | Verificación |
 |---|---|---|
+| 2026-11-27 | Meta 4D: guías magnéticas, grupos (entrar y salir), capas en árbol con reordenar y renombrar, menú contextual; 4E: `prefers-reduced-motion` y guarda de `localStorage` en el servidor | Chrome local: snap al centro exacto, agrupar y desagrupar, menú, renombrar, empujar y deshacer, copiar y pegar; reordenar con eventos simulados |
 | 2026-11-27 | Meta 4A (núcleo: Konva, historial, zoom y paneo, selección, transformador, herramientas, texto en el lugar, autoguardado, atajos) y 4B (barra contextual, panel Posición, selector de color, orden, alinear y distribuir) | Build ✓, lint ✓; flujo completo en Chrome local; persistencia tras recargar |
 | 2026-11-27 | Investigación de editores (Canva, Figma, Express, Kittl, Penpot, Polotno, Photopea, tldraw) y de repos de GitHub; meta 4 replanteada en etapas 4A–4E. Polotno descartado por licencia comercial | Licencias leídas de `LICENSE` y npm; peers de react-konva = React ^19.3.0 |
 | 2026-11-27 | Meta 3 (Hito 1): tabla `designs`; crear (6 formatos + personalizado), listar, buscar, ordenar, renombrar, duplicar y eliminar; editor con título y lienzo vacío; Dialog, Toast y 404. Commit `ba5097a` | Chrome local (flujo completo); aislamiento con usuario temporal; producción con `curl`; `vercel logs` sin errores |

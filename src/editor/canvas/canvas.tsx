@@ -36,6 +36,9 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
   /** Arrastre de una herramienta de dibujo (T, R, O, L). */
   const [draft, setDraft] = useState<Marquee>(null);
   const [live, setLive] = useState<LiveInfo>(null);
+  const [guides, setGuides] = useState<{ v: number[]; h: number[] }>({ v: [], h: [] });
+  const snapStops = useRef<{ v: number[]; h: number[] } | null>(null);
+  const snapQueued = useRef(false);
 
   const panning = tool === "hand" || spaceDown;
 
@@ -107,6 +110,10 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
       if (panning || store.getState().tool !== "select" || (e.evt instanceof MouseEvent && e.evt.button !== 0)) return;
       const id = e.currentTarget.id();
       const s = store.getState();
+      // Si el clic cae sobre un hijo ya seleccionado (dentro de un grupo), se respeta.
+      for (let n: Konva.Node | null = e.target; n && n !== e.currentTarget; n = n.getParent()) {
+        if (s.selectedIds.includes(n.id())) return;
+      }
       if (e.evt.shiftKey) s.toggleSelect(id);
       else if (!s.selectedIds.includes(id)) s.select([id]);
     },
@@ -133,13 +140,116 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
 
   const onElementDblClick = useCallback(
     (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
-      const el = findElement(store.getState().doc.elements, e.currentTarget.id());
+      const s = store.getState();
+      const el = findElement(s.doc.elements, e.currentTarget.id());
       if (el?.type === "text") onEditText?.(el.id);
+      if (el?.type === "group") {
+        // Entrar al grupo: selecciona el hijo directo bajo el cursor.
+        let n: Konva.Node | null = e.target;
+        while (n && n.getParent() !== e.currentTarget) n = n.getParent();
+        if (n) s.select([n.id()]);
+      }
     },
     [onEditText, store],
   );
 
-  const handlers = { onPointerDown: onElementPointerDown, onDragEnd: onElementDragEnd, onDblClick: onElementDblClick };
+  // ---------- guías magnéticas ----------
+
+  /** Al empezar a arrastrar: bordes y centros de la página y de lo no seleccionado. */
+  const onElementDragStart = useCallback(() => {
+    const stage = stageRef.current;
+    const content = stage?.findOne<Konva.Group>("#content");
+    if (!stage || !content) return;
+    const s = store.getState();
+    const v = [0, s.page.width / 2, s.page.width];
+    const h = [0, s.page.height / 2, s.page.height];
+    for (const n of content.getChildren()) {
+      if (s.selectedIds.includes(n.id()) || !n.visible()) continue;
+      const r = n.getClientRect({ relativeTo: content, skipShadow: true });
+      v.push(r.x, r.x + r.width / 2, r.x + r.width);
+      h.push(r.y, r.y + r.height / 2, r.y + r.height);
+    }
+    snapStops.current = { v, h };
+  }, [store]);
+
+  /**
+   * Ajusta la selección completa a la guía más cercana. Corre en un microtask,
+   * cuando Konva ya movió todos los nodos del cuadro, y antes de dibujar.
+   */
+  const onElementDragMove = useCallback(
+    (e: Konva.KonvaEventObject<DragEvent>) => {
+      if (snapQueued.current) return;
+      snapQueued.current = true;
+      const disabled = e.evt.ctrlKey || e.evt.metaKey;
+      queueMicrotask(() => {
+        snapQueued.current = false;
+        const stage = stageRef.current;
+        const content = stage?.findOne<Konva.Group>("#content");
+        const stops = snapStops.current;
+        if (!stage || !content || !stops) return;
+        if (disabled) return setGuides({ v: [], h: [] });
+        const nodes = store.getState().selectedIds.map((id) => stage.findOne(`#${CSS.escape(id)}`)).filter((n): n is Konva.Node => !!n);
+        if (!nodes.length) return;
+        const rects = nodes.map((n) => n.getClientRect({ relativeTo: content, skipShadow: true }));
+        const x0 = Math.min(...rects.map((r) => r.x));
+        const y0 = Math.min(...rects.map((r) => r.y));
+        const x1 = Math.max(...rects.map((r) => r.x + r.width));
+        const y1 = Math.max(...rects.map((r) => r.y + r.height));
+        const threshold = 8 / store.getState().view.scale;
+        const best = (edges: number[], candidates: number[]) => {
+          let pick: { d: number; at: number } | null = null;
+          for (const c of candidates)
+            for (const edge of edges) {
+              const d = c - edge;
+              if (Math.abs(d) < threshold && (!pick || Math.abs(d) < Math.abs(pick.d))) pick = { d, at: c };
+            }
+          return pick;
+        };
+        const bx = best([x0, (x0 + x1) / 2, x1], stops.v);
+        const by = best([y0, (y0 + y1) / 2, y1], stops.h);
+        if (bx || by) {
+          // Mueve todos los nodos en coordenadas absolutas (sirve también para hijos de grupo).
+          const scale = store.getState().view.scale;
+          for (const n of nodes) {
+            const abs = n.getAbsolutePosition();
+            n.setAbsolutePosition({ x: abs.x + (bx?.d ?? 0) * scale, y: abs.y + (by?.d ?? 0) * scale });
+          }
+        }
+        setGuides({ v: bx ? [bx.at] : [], h: by ? [by.at] : [] });
+      });
+    },
+    [store],
+  );
+
+  const onAnyDragEnd = useCallback(() => {
+    snapStops.current = null;
+    setGuides({ v: [], h: [] });
+    onElementDragEnd();
+  }, [onElementDragEnd]);
+
+  const handlers = {
+    onPointerDown: onElementPointerDown,
+    onDragStart: onElementDragStart,
+    onDragMove: onElementDragMove,
+    onDragEnd: onAnyDragEnd,
+    onDblClick: onElementDblClick,
+  };
+  const childHandlers = { onDragStart: onElementDragStart, onDragMove: onElementDragMove, onDragEnd: onAnyDragEnd };
+  const selectedSet = new Set(selectedIds);
+
+  // ---------- menú contextual ----------
+
+  const onContextMenu = (e: Konva.KonvaEventObject<PointerEvent>) => {
+    e.evt.preventDefault();
+    const s = store.getState();
+    let n: Konva.Node | null = e.target;
+    while (n && n.getParent()?.id() !== "content") n = n.getParent();
+    if (n && n.id() && !s.selectedIds.includes(n.id())) {
+      const inside = s.selectedIds.some((id) => e.target.findAncestor(`#${CSS.escape(id)}`, true));
+      if (!inside) s.select([n.id()]);
+    } else if (!n) s.select([]);
+    store.setState({ contextMenu: { x: e.evt.clientX, y: e.evt.clientY } });
+  };
 
   // ---------- fondo: marco de selección ----------
 
@@ -354,6 +464,7 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
           onTouchMove={onStageMouseMove}
           onMouseUp={onStageMouseUp}
           onTouchEnd={onStageMouseUp}
+          onContextMenu={onContextMenu}
         >
           <Layer>
             {/* Página: sombra + fondo */}
@@ -371,7 +482,15 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
             />
             <Group id="content" clipX={0} clipY={0} clipWidth={page.width} clipHeight={page.height}>
               {doc.elements.map((el) => (
-                <ElementNode key={`${el.id}:${fontsVersion}`} el={el} draggable={!panning && tool === "select"} handlers={handlers} editingId={editingId} />
+                <ElementNode
+                  key={`${el.id}:${fontsVersion}`}
+                  el={el}
+                  draggable={!panning && tool === "select"}
+                  handlers={handlers}
+                  childHandlers={childHandlers}
+                  selected={selectedSet}
+                  editingId={editingId}
+                />
               ))}
             </Group>
           </Layer>
@@ -422,6 +541,12 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
             {draft && tool === "line" && (
               <Line points={[draft.x0, draft.y0, draft.x1, draft.y1]} stroke={ACCENT} strokeWidth={2 / view.scale} listening={false} />
             )}
+            {guides.v.map((x) => (
+              <Line key={`v${x}`} points={[x, -40 / view.scale, x, page.height + 40 / view.scale]} stroke="#ff3df2" strokeWidth={1 / view.scale} listening={false} />
+            ))}
+            {guides.h.map((y) => (
+              <Line key={`h${y}`} points={[-40 / view.scale, y, page.width + 40 / view.scale, y]} stroke="#ff3df2" strokeWidth={1 / view.scale} listening={false} />
+            ))}
             {marquee && (
               <Rect
                 x={Math.min(marquee.x0, marquee.x1)}

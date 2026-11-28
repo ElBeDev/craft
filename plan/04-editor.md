@@ -56,17 +56,17 @@ Se valida al cargar y al guardar (`parseDesignData`). Las versiones futuras se m
 - **Acepta si:** el texto se ve igual en el lienzo y en la edición, sin saltos
 
 ### 4D — Precisión y organización
-- [ ] Snapping a bordes y centros de la página y de otros elementos: guías magenta, umbral de 8 px de pantalla, ⌘/Ctrl lo desactiva
-- [ ] Panel de capas: reordenar arrastrando, renombrar con doble clic, ojo y candado, agrupar y desagrupar (⌘G / ⇧⌘G), doble clic entra al grupo
+- [x] Snapping a bordes y centros de la página y de otros elementos: guías magenta, umbral de 8 px de pantalla, ⌘/Ctrl lo desactiva
+- [x] Panel de capas: reordenar arrastrando, renombrar con doble clic, ojo y candado, agrupar y desagrupar (⌘G / ⇧⌘G), doble clic entra al grupo
 - [x] Orden: ⌘] / ⌘[ y ⌥⌘] / ⌥⌘[
-- [ ] Menú contextual (clic derecho) según la selección
+- [x] Menú contextual (clic derecho) según la selección
 - [x] Hoja de atajos con "?"
 - **Acepta si:** alinear y ordenar 10 elementos es rápido y predecible
 
 ### 4E — Pulido
-- [ ] Rendimiento: capa de contenido separada de la capa de controles, y `listening:false` en guías. Fluido con 200 elementos
-- [ ] Estados vacíos: pista en el lienzo ("Pulsa T para escribir o elige algo del panel")
-- [ ] Accesibilidad: foco visible en paneles, `prefers-reduced-motion` y botones con `aria-label`
+- [~] Rendimiento (capas separadas y `listening:false` en guías hechos; **falta la prueba con 200 elementos**): capa de contenido separada de la capa de controles, y `listening:false` en guías. Fluido con 200 elementos
+- [x] Estados vacíos: pista en el lienzo ("Pulsa T para escribir o elige algo del panel")
+- [x] Accesibilidad: foco visible en paneles, `prefers-reduced-motion` y botones con `aria-label`
 - [ ] Prueba completa en producción
 
 ## Resultado parcial (2026-11-27)
@@ -92,6 +92,21 @@ Se valida al cargar y al guardar (`parseDesignData`). Las versiones futuras se m
   - El Transformer de Konva mueve todos los nodos seleccionados y cada uno dispara su `dragend`: se juntan en un solo paso con `requestAnimationFrame`.
   - El store es por editor (contexto), no global, porque Next mantiene ocultas las rutas visitadas (`<Activity>`).
 - **No probado aún:** pinch en trackpad, Espacio + arrastrar, empujar con flechas, copiar y pegar, distribuir, rotación con Shift.
+
+### Resultado 4D (2026-11-27) ✅
+- **Guías magnéticas:** se ajustan a bordes y centros de la página y de los demás elementos, con umbral de 8 px de pantalla; ⌘/Ctrl las desactiva. Se aplican a toda la selección en un microtask después de que Konva mueve los nodos y antes de dibujar. Prueba: al soltar cerca del centro, el rectángulo quedó en X = 327.77 = (1080 − 424.45) / 2.
+- **Grupos:**
+  - ⌘G agrupa, ⇧⌘G desagrupa (respeta la rotación del grupo).
+  - Doble clic o Enter entran al grupo; ⇧Enter sale.
+  - Los hijos seleccionados se arrastran solos.
+  - El panel Posición muestra coordenadas de página para los hijos.
+- **Capas:**
+  - Árbol con grupos desplegables.
+  - Reordenar arrastrando (probado simulando los eventos de arrastre: la herramienta del navegador no genera arrastre HTML5 real).
+  - Renombrar con doble clic; ojo y candado.
+- **Menú contextual:** cambia según la selección; con nada seleccionado ofrece pegar, seleccionar todo y zoom.
+- **También probado:** 5 empujes con flechas = 1 solo paso de deshacer; copiar y pegar (copia desplazada 24 px).
+- **Pendiente:** snapping al redimensionar (`anchorDragBoundFunc`); editar texto que está dentro de un grupo (hoy se edita desagrupando).
 
 ## Para después (metas 5 y 6)
 Imágenes, marcos y recorte; reemplazar imagen arrastrando; medir distancias con Alt; paleta de comandos (⌘K o "/"); cuentagotas; paleta de marca; páginas; historial de versiones; degradados; reglas y guías; cola local sin conexión.

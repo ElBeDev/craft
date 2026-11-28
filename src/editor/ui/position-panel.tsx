@@ -26,6 +26,11 @@ export function PositionPanel({ onClose }: { onClose: () => void }) {
   const set = (patch: Partial<Element>) => store.getState().updateElements(selectedIds, () => patch);
   const measure = useEditor((s) => s.measure);
   // Un texto de ancho automático no guarda su ancho real: se mide en el lienzo.
+  // Los hijos de un grupo guardan coordenadas relativas; el panel muestra las de la página.
+  const nested = !!one && !doc.elements.includes(one);
+  const pageRect = one && nested ? measure?.(one.id) : null;
+  const shownX = one ? (pageRect ? pageRect.x : one.x) : 0;
+  const shownY = one ? (pageRect ? pageRect.y : one.y) : 0;
   const shownWidth = one && "width" in one ? (one.type === "text" && one.autoWidth ? (measure?.(one.id)?.width ?? one.width) : one.width) : 0;
 
   const alignBtns: { mode: AlignMode; label: string; icon: ReactNode }[] = [
@@ -84,8 +89,8 @@ export function PositionPanel({ onClose }: { onClose: () => void }) {
               <section>
                 <h3 className="mb-2 text-2xs font-semibold uppercase tracking-wider text-ink-faint">Medidas (px)</h3>
                 <div className="grid grid-cols-2 gap-2">
-                  <Field label="X" value={one.x} onCommit={(v) => set({ x: v })} />
-                  <Field label="Y" value={one.y} onCommit={(v) => set({ y: v })} />
+                  <Field label="X" value={shownX} onCommit={(v) => set({ x: one.x + (v - shownX) })} />
+                  <Field label="Y" value={shownY} onCommit={(v) => set({ y: one.y + (v - shownY) })} />
                   {(one.type === "rect" || one.type === "ellipse" || one.type === "text") && (
                     <Field label="An" value={shownWidth} min={1} onCommit={(v) => set(one.type === "text" ? ({ width: v, autoWidth: false } as Partial<Element>) : ({ width: v } as Partial<Element>))} />
                   )}

@@ -86,7 +86,7 @@ export function ContextToolbar({ positionOpen, onTogglePosition }: { positionOpe
             </Popover>
           )}
 
-          <Sep />
+          {(allText || fillable.length > 0 || strokable.length > 0) && <Sep />}
           <Popover label="Transparencia" triggerClassName={iconBtn} trigger={<Blend size={17} />} className="w-60">
             <Slider label="Opacidad" min={0} max={100} suffix="%" value={Math.round((first?.opacity ?? 1) * 100)} onChange={(v) => set({ opacity: v / 100 }, "opacity")} />
           </Popover>

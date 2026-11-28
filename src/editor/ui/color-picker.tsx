@@ -11,7 +11,7 @@ import { useEditor } from "../store";
 const RECENT_KEY = "craft:recent-colors";
 let recent: string[] = (() => {
   try {
-    return typeof localStorage !== "undefined" ? (JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]") as string[]).slice(0, 8) : [];
+    return typeof window !== "undefined" ? (JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]") as string[]).slice(0, 8) : [];
   } catch {
     return [];
   }

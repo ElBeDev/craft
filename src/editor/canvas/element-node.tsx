@@ -7,6 +7,7 @@ import type { Element } from "../model";
 type Handlers = {
   onPointerDown?: (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => void;
   onDragStart?: (e: Konva.KonvaEventObject<DragEvent>) => void;
+  onDragMove?: (e: Konva.KonvaEventObject<DragEvent>) => void;
   onDragEnd?: (e: Konva.KonvaEventObject<DragEvent>) => void;
   onDblClick?: (e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => void;
 };
@@ -20,11 +21,16 @@ export function ElementNode({
   draggable,
   handlers,
   editingId,
+  selected,
+  childHandlers,
 }: {
   el: Element;
   draggable: boolean;
   handlers?: Handlers;
   editingId?: string | null;
+  /** Ids seleccionados: un hijo de grupo seleccionado ("dentro del grupo") se puede arrastrar. */
+  selected?: Set<string>;
+  childHandlers?: Handlers;
 }) {
   if (el.hidden) return null;
   const common = {
@@ -39,6 +45,7 @@ export function ElementNode({
     onMouseDown: handlers?.onPointerDown,
     onTouchStart: handlers?.onPointerDown,
     onDragStart: handlers?.onDragStart,
+    onDragMove: handlers?.onDragMove,
     onDragEnd: handlers?.onDragEnd,
     onDblClick: handlers?.onDblClick,
     onDblTap: handlers?.onDblClick,
@@ -109,7 +116,15 @@ export function ElementNode({
       return (
         <Group {...common}>
           {el.children.map((c) => (
-            <ElementNode key={c.id} el={c} draggable={false} editingId={editingId} />
+            <ElementNode
+              key={c.id}
+              el={c}
+              draggable={draggable && !!selected?.has(c.id)}
+              handlers={selected?.has(c.id) ? childHandlers : undefined}
+              editingId={editingId}
+              selected={selected}
+              childHandlers={childHandlers}
+            />
           ))}
         </Group>
       );

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { tinykeys } from "tinykeys";
+import { findElement } from "./model";
 import type { EditorStore, Tool } from "./store";
 
 const isTyping = () => {
@@ -43,8 +44,15 @@ export function useShortcuts(store: EditorStore, extra: { onShowHelp?: () => voi
       }),
       Enter: k(() => {
         const { selectedIds, doc } = s();
-        const el = selectedIds.length === 1 ? doc.elements.find((e) => e.id === selectedIds[0]) : undefined;
-        if (el?.type === "text") s().setEditingText(el.id);
+        const el = selectedIds.length === 1 ? findElement(doc.elements, selectedIds[0]) : undefined;
+        if (el?.type === "text" && doc.elements.includes(el)) s().setEditingText(el.id);
+        // Entrar al grupo: selecciona sus hijos.
+        if (el?.type === "group") s().select(el.children.map((c) => c.id));
+      }),
+      "Shift+Enter": k(() => {
+        const { selectedIds, doc } = s();
+        const parent = doc.elements.find((e) => e.type === "group" && e.children.some((c) => selectedIds.includes(c.id)));
+        if (parent) s().select([parent.id]);
       }),
       ArrowLeft: nudge(-1, 0),
       ArrowRight: nudge(1, 0),
@@ -59,6 +67,9 @@ export function useShortcuts(store: EditorStore, extra: { onShowHelp?: () => voi
       "$mod+Alt+BracketRight": k(() => s().reorder("front")),
       "$mod+Alt+BracketLeft": k(() => s().reorder("back")),
       "$mod+Shift+KeyL": k(() => s().toggleLock()),
+      "$mod+Shift+KeyH": k(() => s().toggleHidden()),
+      "$mod+KeyG": k(() => s().group()),
+      "$mod+Shift+KeyG": k(() => s().ungroup()),
       "$mod+Shift+Period": k(() => s().updateElements(s().selectedIds, (e) => (e.type === "text" ? { fontSize: e.fontSize + 2 } : {}), { mergeKey: "fontsize" })),
       "$mod+Shift+Comma": k(() => s().updateElements(s().selectedIds, (e) => (e.type === "text" ? { fontSize: Math.max(1, e.fontSize - 2) } : {}), { mergeKey: "fontsize" })),
       "Shift+Digit1": k(() => s().fitToScreen()),

@@ -39,6 +39,8 @@ export type EditorState = {
   clipboard: Element[];
   /** El lienzo registra aquí cómo medir un elemento (caja visible, con rotación). */
   measure: ((id: string) => Rect | null) | null;
+  /** Menú contextual abierto (coordenadas de pantalla). */
+  contextMenu: { x: number; y: number } | null;
   /** Texto que se está editando en el lugar (textarea encima del lienzo). */
   editingTextId: string | null;
 
@@ -56,6 +58,12 @@ export type EditorState = {
   align: (mode: AlignMode) => void;
   distribute: (axis: "h" | "v") => void;
   toggleLock: () => void;
+  toggleHidden: () => void;
+  group: () => void;
+  ungroup: () => void;
+  rename: (id: string, name: string) => void;
+  /** Mueve un elemento de primer nivel a un índice (0 = fondo). */
+  moveLayer: (id: string, toIndex: number) => void;
   undo: () => void;
   redo: () => void;
 
@@ -114,6 +122,7 @@ export function createEditorStore(init: { designId: string; width: number; heigh
       lastMerge: null,
       clipboard: [],
       measure: null,
+      contextMenu: null,
       editingTextId: null,
 
       apply: (fn, opts) => commit(fn(get().doc), opts?.mergeKey),
@@ -238,6 +247,82 @@ export function createEditorStore(init: { designId: string; width: number; heigh
         const lock = !selectedIds.every((id) => findElement(doc.elements, id)?.locked);
         get().updateElements(selectedIds, () => ({ locked: lock }));
         if (lock) set({ selectedIds: [] });
+      },
+
+      toggleHidden: () => {
+        const { selectedIds, doc } = get();
+        if (!selectedIds.length) return;
+        const hide = !selectedIds.every((id) => findElement(doc.elements, id)?.hidden);
+        get().updateElements(selectedIds, () => ({ hidden: hide }));
+        if (hide) set({ selectedIds: [] });
+      },
+
+      group: () => {
+        const { selectedIds, doc, measure } = get();
+        const ids = new Set(selectedIds);
+        const picked = doc.elements.filter((e) => ids.has(e.id));
+        if (picked.length < 2) return;
+        // El origen del grupo es la esquina de la caja que ocupa la selección.
+        const rects = picked.map((e) => measure?.(e.id) ?? { x: e.x, y: e.y, width: 0, height: 0 });
+        const gx = Math.round(Math.min(...rects.map((r) => r.x)));
+        const gy = Math.round(Math.min(...rects.map((r) => r.y)));
+        const group: Element = {
+          id: newId(),
+          type: "group",
+          x: gx,
+          y: gy,
+          rotation: 0,
+          opacity: 1,
+          children: picked.map((e) => ({ ...e, x: e.x - gx, y: e.y - gy }) as Element),
+        };
+        // Queda en la posición de la capa más alta del grupo.
+        const top = Math.max(...picked.map((e) => doc.elements.indexOf(e)));
+        const elements: Element[] = [];
+        doc.elements.forEach((e, i) => {
+          if (i === top) elements.push(group);
+          if (!ids.has(e.id)) elements.push(e);
+        });
+        get().apply((d) => ({ ...d, elements }));
+        set({ selectedIds: [group.id] });
+      },
+
+      ungroup: () => {
+        const { selectedIds, doc } = get();
+        const groups = new Set(doc.elements.filter((e) => e.type === "group" && selectedIds.includes(e.id)).map((e) => e.id));
+        if (!groups.size) return;
+        const released: string[] = [];
+        const elements = doc.elements.flatMap((e) => {
+          if (e.type !== "group" || !groups.has(e.id)) return [e];
+          // Lleva cada hijo a coordenadas de la página (aplicando la rotación del grupo).
+          const rad = (e.rotation * Math.PI) / 180;
+          const cos = Math.cos(rad);
+          const sin = Math.sin(rad);
+          return e.children.map((c) => {
+            released.push(c.id);
+            return {
+              ...c,
+              x: Math.round((e.x + c.x * cos - c.y * sin) * 100) / 100,
+              y: Math.round((e.y + c.x * sin + c.y * cos) * 100) / 100,
+              rotation: (c.rotation + e.rotation) % 360,
+              opacity: Math.round(c.opacity * e.opacity * 100) / 100,
+            } as Element;
+          });
+        });
+        get().apply((d) => ({ ...d, elements }));
+        set({ selectedIds: released });
+      },
+
+      rename: (id, name) => get().updateElements([id], () => ({ name: name.trim().slice(0, 120) || undefined })),
+
+      moveLayer: (id, toIndex) => {
+        const els = [...get().doc.elements];
+        const from = els.findIndex((e) => e.id === id);
+        if (from < 0) return;
+        const [el] = els.splice(from, 1);
+        const to = Math.max(0, Math.min(els.length, toIndex));
+        if (to === from) return;
+        els.splice(to, 0, el);
+        get().apply((d) => ({ ...d, elements: els }));
       },
 
       undo: () => {
