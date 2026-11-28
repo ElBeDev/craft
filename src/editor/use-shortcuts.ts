@@ -5,10 +5,15 @@ import { tinykeys } from "tinykeys";
 import { findElement } from "./model";
 import type { EditorStore, Tool } from "./store";
 
-const isTyping = () => {
-  const a = document.activeElement as HTMLElement | null;
-  return !!a && (a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement || a instanceof HTMLSelectElement || a.isContentEditable);
-};
+const isField = (a: EventTarget | null) =>
+  a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement || a instanceof HTMLSelectElement || (a instanceof HTMLElement && a.isContentEditable);
+
+/**
+ * ¿Se está escribiendo? Revisa el foco y también dónde nació la tecla: un campo
+ * que se desenfoca con Enter (p. ej. el de rotación) ya no tiene el foco cuando
+ * el evento llega a la ventana, y su Enter no debe activar el atajo.
+ */
+const isTyping = (e: KeyboardEvent) => isField(document.activeElement) || isField(e.target);
 
 /** Atajos del editor (ver plan/04-editor-investigacion.md). */
 export function useShortcuts(store: EditorStore, extra: { onShowHelp?: () => void } = {}) {
@@ -16,7 +21,7 @@ export function useShortcuts(store: EditorStore, extra: { onShowHelp?: () => voi
     const s = () => store.getState();
     // Envuelve: ignora si se escribe en un campo y bloquea la acción del navegador.
     const k = (fn: (e: KeyboardEvent) => void, { allowWhileTyping = false } = {}) => (e: KeyboardEvent) => {
-      if (!allowWhileTyping && isTyping()) return;
+      if (!allowWhileTyping && isTyping(e)) return;
       if (s().editingTextId) return;
       e.preventDefault();
       fn(e);
@@ -45,7 +50,8 @@ export function useShortcuts(store: EditorStore, extra: { onShowHelp?: () => voi
       Enter: k(() => {
         const { selectedIds, doc } = s();
         const el = selectedIds.length === 1 ? findElement(doc.elements, selectedIds[0]) : undefined;
-        if (el?.type === "text" && doc.elements.includes(el)) s().setEditingText(el.id);
+        // También dentro de un grupo (el editor de texto calcula su posición en la página).
+        if (el?.type === "text") s().setEditingText(el.id);
         // Entrar al grupo: selecciona sus hijos.
         if (el?.type === "group") s().select(el.children.map((c) => c.id));
       }),

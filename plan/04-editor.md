@@ -64,7 +64,7 @@ Se valida al cargar y al guardar (`parseDesignData`). Las versiones futuras se m
 - **Acepta si:** alinear y ordenar 10 elementos es rápido y predecible
 
 ### 4E — Pulido
-- [~] Rendimiento (capas separadas y `listening:false` en guías hechos; **falta la prueba con 200 elementos**): capa de contenido separada de la capa de controles, y `listening:false` en guías. Fluido con 200 elementos
+- [x] Rendimiento: capa de contenido separada de la capa de controles, y `listening:false` en guías. Probado con 200 elementos (ver Resultado 4E)
 - [x] Estados vacíos: pista en el lienzo ("Pulsa T para escribir o elige algo del panel")
 - [x] Accesibilidad: foco visible en paneles, `prefers-reduced-motion` y botones con `aria-label`
 - [ ] Prueba completa en producción
@@ -106,7 +106,20 @@ Se valida al cargar y al guardar (`parseDesignData`). Las versiones futuras se m
   - Renombrar con doble clic; ojo y candado.
 - **Menú contextual:** cambia según la selección; con nada seleccionado ofrece pegar, seleccionar todo y zoom.
 - **También probado:** 5 empujes con flechas = 1 solo paso de deshacer; copiar y pegar (copia desplazada 24 px).
-- **Pendiente:** snapping al redimensionar (`anchorDragBoundFunc`); editar texto que está dentro de un grupo (hoy se edita desagrupando).
+- ~~Pendiente: snapping al redimensionar; editar texto dentro de un grupo~~ → hechos el 2026-11-27 (ver Resultado 4E).
+
+### Resultado 4E y pendientes de 4D (2026-11-27)
+- **Guías al redimensionar** (`anchorDragBoundFunc` del Transformer): el asa que se arrastra se ajusta a bordes y centros de la página y de los demás elementos, solo en los ejes que mueve esa asa; muestra la guía magenta. No actúa al girar, con la selección girada ni con ⌘/Ctrl. Prueba: al soltar el asa derecha a ≈6 px del borde de la foto, el rectángulo terminó exactamente en x = 648, el borde de la foto.
+- **Editar texto dentro de un grupo:** doble clic entra al grupo y selecciona el texto; un segundo doble clic (o Enter) lo edita. El cuadro de edición se coloca con `pagePlacement` (compone la posición y el giro de los grupos). Probado con el grupo sin girar y girado 30°: el cuadro queda encima del texto, y el cambio se guarda en el hijo del grupo.
+- **Arreglo:** Enter en un campo numérico (p. ej. rotación) también disparaba el atajo Enter (entrar al grupo), porque el campo se desenfoca antes de que la tecla llegue a la ventana. Los atajos ahora revisan también dónde nació la tecla.
+- **Aprendizaje (otra vez):** un selector de zustand que devuelve un objeto nuevo en cada lectura (`pagePlacement`) causa un ciclo infinito; se selecciona `doc.elements` y se deriva con `useMemo`.
+- **Rendimiento con 200 elementos** (diseño de prueba con 50 textos, 50 elipses y 100 rectángulos; arrastre simulado de 90 cuadros con eventos de ratón):
+
+  | Prueba | Mediana por cuadro | p95 | Guardar al soltar |
+  |---|---|---|---|
+  | Dibujar la capa de contenido | 1.1 ms | — | — |
+  | Arrastrar 1 elemento (desarrollo) | 16.7 ms (60 fps) | 28.7 ms | 34 ms |
+  | Arrastrar los 200 seleccionados (desarrollo) | 16.7 ms (60 fps) | 35.1 ms | 32 ms |
 
 ## Para después (metas 5 y 6)
 Imágenes, marcos y recorte; reemplazar imagen arrastrando; medir distancias con Alt; paleta de comandos (⌘K o "/"); cuentagotas; paleta de marca; páginas; historial de versiones; degradados; reglas y guías; cola local sin conexión.

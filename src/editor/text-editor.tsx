@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { findElement, removeElements, type TextEl } from "./model";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { findElement, pagePlacement, removeElements, type TextEl } from "./model";
 import { useEditor, useEditorStoreApi } from "./store";
 
 /**
@@ -19,6 +19,10 @@ function TextEditorField({ id }: { id: string }) {
   const store = useEditorStoreApi();
   const el = useEditor((s) => findElement(s.doc.elements, id)) as TextEl | undefined;
   const view = useEditor((s) => s.view);
+  // Si el texto está dentro de un grupo, su posición y giro en la página salen de sus grupos.
+  // (Se deriva con useMemo: un selector que crea un objeto nuevo en cada lectura causa un ciclo.)
+  const elements = useEditor((s) => s.doc.elements);
+  const place = useMemo(() => pagePlacement(elements, id), [elements, id]);
   const ref = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState(() => (findElement(store.getState().doc.elements, id) as TextEl | undefined)?.text ?? "");
 
@@ -41,7 +45,7 @@ function TextEditorField({ id }: { id: string }) {
     }
   }, [value, el, view.scale]);
 
-  if (!el || el.type !== "text") return null;
+  if (!el || el.type !== "text" || !place) return null;
 
   const commit = () => {
     const s = store.getState();
@@ -73,9 +77,9 @@ function TextEditorField({ id }: { id: string }) {
       }}
       className="absolute z-20 m-0 resize-none overflow-hidden border-0 bg-transparent p-0 outline outline-2 outline-offset-2 outline-blue/70"
       style={{
-        left: view.x + el.x * scale,
-        top: view.y + el.y * scale,
-        transform: `rotate(${el.rotation}deg)`,
+        left: view.x + place.x * scale,
+        top: view.y + place.y * scale,
+        transform: `rotate(${place.rotation}deg)`,
         transformOrigin: "top left",
         width: el.autoWidth ? undefined : el.width * scale,
         fontFamily: `"${el.fontFamily}"`,

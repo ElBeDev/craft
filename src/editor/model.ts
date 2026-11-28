@@ -216,6 +216,27 @@ export function findElement(elements: Element[], id: string): Element | undefine
   }
 }
 
+/**
+ * Posición y rotación de un elemento en coordenadas de página: compone las
+ * transformaciones de los grupos que lo contienen (trasladar y luego rotar,
+ * como Konva). Para un elemento de primer nivel es su propio x, y y rotation.
+ */
+export function pagePlacement(elements: Element[], id: string): { x: number; y: number; rotation: number } | null {
+  for (const e of elements) {
+    if (e.id === id) return { x: e.x, y: e.y, rotation: e.rotation };
+    if (e.type !== "group") continue;
+    const inner = pagePlacement(e.children, id);
+    if (!inner) continue;
+    const r = (e.rotation * Math.PI) / 180;
+    return {
+      x: e.x + inner.x * Math.cos(r) - inner.y * Math.sin(r),
+      y: e.y + inner.x * Math.sin(r) + inner.y * Math.cos(r),
+      rotation: e.rotation + inner.rotation,
+    };
+  }
+  return null;
+}
+
 /** Aplica fn a los elementos con esos ids (en cualquier nivel). */
 export function mapElements(elements: Element[], ids: Set<string>, fn: (e: Element) => Element): Element[] {
   return elements.map((e) => {

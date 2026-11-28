@@ -181,10 +181,14 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
       if (el?.type === "text") onEditText?.(el.id);
       if (el?.type === "image") store.setState({ cropImageId: el.id });
       if (el?.type === "group") {
-        // Entrar al grupo: selecciona el hijo directo bajo el cursor.
+        // Entrar al grupo: selecciona el hijo directo bajo el cursor. Si ese hijo
+        // ya estaba seleccionado y es un texto, el segundo doble clic lo edita.
         let n: Konva.Node | null = e.target;
         while (n && n.getParent() !== e.currentTarget) n = n.getParent();
-        if (n) s.select([n.id()]);
+        if (!n) return;
+        const child = findElement(el.children, n.id());
+        if (child?.type === "text" && s.selectedIds.length === 1 && s.selectedIds[0] === child.id) onEditText?.(child.id);
+        else s.select([n.id()]);
       }
     },
     [onEditText, store],
@@ -192,8 +196,8 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
 
   // ---------- guías magnéticas ----------
 
-  /** Al empezar a arrastrar: bordes y centros de la página y de lo no seleccionado. */
-  const onElementDragStart = useCallback(() => {
+  /** Bordes y centros de la página y de lo no seleccionado (al empezar a arrastrar o a redimensionar). */
+  const collectSnapStops = useCallback(() => {
     const stage = stageRef.current;
     const content = stage?.findOne<Konva.Group>("#content");
     if (!stage || !content) return;
@@ -208,6 +212,7 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
     }
     snapStops.current = { v, h };
   }, [store]);
+  const onElementDragStart = collectSnapStops;
 
   /**
    * Ajusta la selección completa a la guía más cercana. Corre en un microtask,
@@ -443,9 +448,47 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
     }
   };
 
+  /**
+   * Guías magnéticas al redimensionar: el asa que se arrastra se ajusta a los
+   * bordes y centros cercanos (solo en los ejes que mueve esa asa). Sin efecto
+   * al girar, con la selección girada, o con ⌘/Ctrl.
+   */
+  const snapAnchor = (oldPos: Konva.Vector2d, newPos: Konva.Vector2d, evt: MouseEvent | undefined) => {
+    const tr = trRef.current;
+    const content = stageRef.current?.findOne<Konva.Group>("#content");
+    const anchor = tr?.getActiveAnchor();
+    const clear = () => setGuides((g) => (g.v.length || g.h.length ? { v: [], h: [] } : g));
+    if (!tr || !content || !anchor || anchor === "rotater" || Math.abs(tr.rotation() % 360) > 0.01 || evt?.metaKey || evt?.ctrlKey) {
+      clear();
+      return newPos;
+    }
+    if (!snapStops.current) collectSnapStops();
+    const stops = snapStops.current;
+    if (!stops) return newPos;
+    const toPage = content.getAbsoluteTransform().copy().invert();
+    const p = toPage.point(newPos);
+    const threshold = 8 / store.getState().view.scale;
+    const nearest = (value: number, list: number[]) => {
+      let pick: number | null = null;
+      for (const c of list) if (Math.abs(c - value) < threshold && (pick === null || Math.abs(c - value) < Math.abs(pick - value))) pick = c;
+      return pick;
+    };
+    const gx = /left|right/.test(anchor) ? nearest(p.x, stops.v) : null;
+    const gy = /top|bottom/.test(anchor) ? nearest(p.y, stops.h) : null;
+    setGuides((g) => {
+      const v = gx === null ? [] : [gx];
+      const h = gy === null ? [] : [gy];
+      return g.v[0] === v[0] && g.h[0] === h[0] && g.v.length === v.length && g.h.length === h.length ? g : { v, h };
+    });
+    if (gx === null && gy === null) return newPos;
+    return content.getAbsoluteTransform().point({ x: gx ?? p.x, y: gy ?? p.y });
+  };
+
   const onTransformEnd = () => {
     const tr = trRef.current;
     setLive(null);
+    snapStops.current = null;
+    setGuides({ v: [], h: [] });
     if (!tr) return;
     const s = store.getState();
     const patches = new Map<string, Element>();
@@ -573,7 +616,9 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
               boundBoxFunc={(oldBox, newBox) => (Math.abs(newBox.width) < 4 || Math.abs(newBox.height) < 4 ? oldBox : newBox)}
               onTransformStart={() => {
                 anchorRef.current = trRef.current?.getActiveAnchor() ?? null;
+                collectSnapStops();
               }}
+              anchorDragBoundFunc={snapAnchor}
               onTransform={onTransform}
               onTransformEnd={onTransformEnd}
             />
