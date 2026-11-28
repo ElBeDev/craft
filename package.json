@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.28",
+    "@huggingface/transformers": "^4.3.2",
     "@neondatabase/serverless": "^1.2.2",
     "@vercel/blob": "^2.9.0",
     "better-auth": "^1.7.28",

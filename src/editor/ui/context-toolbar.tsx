@@ -23,19 +23,21 @@ import {
   Spline,
   BetweenHorizontalStart,
   Crop,
+  Eraser,
   RefreshCw,
   SlidersHorizontal,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/cn";
 import { FONTS } from "../fonts";
 import { findElement, NO_FILTERS, type Element, type ImageEl, type TextEl } from "../model";
 import { CropDialog } from "./crop-dialog";
+import { RemoveBgDialog } from "./remove-bg-dialog";
 import { useEditor, useEditorStoreApi } from "../store";
 import { ColorPicker } from "./color-picker";
 
-const iconBtn = "flex h-8 min-w-8 items-center justify-center gap-1 rounded-control px-1.5 text-ink-soft transition hover:bg-surface-muted hover:text-ink aria-pressed:bg-ink aria-pressed:text-white";
+const iconBtn = "flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-control px-1.5 text-ink-soft transition hover:bg-surface-muted hover:text-ink aria-pressed:bg-ink aria-pressed:text-white";
 const Sep = () => <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line" />;
 
 /**
@@ -149,6 +151,8 @@ export function ContextToolbar({
 }
 
 function ImageControls({ el, set, onCrop, onReplace }: { el: ImageEl; set: (patch: Partial<Element>, key?: string) => void; onCrop: () => void; onReplace: () => void }) {
+  const [removing, setRemoving] = useState(false);
+  const closeRemove = useCallback(() => setRemoving(false), []);
   const f = el.filters ?? NO_FILTERS;
   const setF = (patch: Partial<typeof f>, key: string) => set({ filters: { ...f, ...patch } } as Partial<Element>, key);
   const touched = JSON.stringify(f) !== JSON.stringify(NO_FILTERS);
@@ -157,6 +161,10 @@ function ImageControls({ el, set, onCrop, onReplace }: { el: ImageEl; set: (patc
       <button type="button" className={cn(iconBtn, "px-2 text-xs font-medium")} onClick={onCrop} title="Recortar (doble clic en la imagen)">
         <Crop size={16} /> Recortar
       </button>
+      <button type="button" className={cn(iconBtn, "px-2 text-xs font-medium")} onClick={() => setRemoving(true)} title="Quitar fondo (en tu navegador)">
+        <Eraser size={15} /> Quitar fondo
+      </button>
+      {removing && <RemoveBgDialog el={el} onClose={closeRemove} />}
       <button type="button" className={cn(iconBtn, "px-2 text-xs font-medium")} onClick={onReplace} title="Reemplazar desde Subidas">
         <RefreshCw size={15} /> Reemplazar
       </button>
