@@ -27,9 +27,9 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 |---|---|---|---|
 | 0 | Infraestructura: repo, app base, Vercel, base de datos | [plan/00-infraestructura.md](plan/00-infraestructura.md) | ✅ Hecha |
 | 1 | Inicio de sesión y cuentas | [plan/01-autenticacion.md](plan/01-autenticacion.md) | ✅ Hecha (faltan los 2 usuarios reales) |
-| 2 | Sistema visual y estructura de la app | [plan/02-sistema-visual.md](plan/02-sistema-visual.md) | 🟡 Base lista; faltan Dialog, Toast, `/dev/ui` y móvil |
-| 3 | Mis diseños (panel principal) | [plan/03-mis-disenos.md](plan/03-mis-disenos.md) | 🟡 Siguiente |
-| 4 | Editor básico | [plan/04-editor.md](plan/04-editor.md) | ⚪ Pendiente |
+| 2 | Sistema visual y estructura de la app | [plan/02-sistema-visual.md](plan/02-sistema-visual.md) | 🟡 Casi; faltan `/dev/ui`, revisar en móvil y comparar tipografía |
+| 3 | Mis diseños (panel principal) | [plan/03-mis-disenos.md](plan/03-mis-disenos.md) | ✅ Hecha — **Hito 1 alcanzado** |
+| 4 | Editor básico | [plan/04-editor.md](plan/04-editor.md) | 🟡 Siguiente |
 | 5 | Imágenes y exportación | [plan/05-imagenes-y-exportacion.md](plan/05-imagenes-y-exportacion.md) | ⚪ Pendiente |
 | 6 | Más adelante: plantillas, marca, IA, presentaciones | [plan/06-mas-adelante.md](plan/06-mas-adelante.md) | ⚪ Pendiente |
 
@@ -47,7 +47,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | Repo GitHub `ElBeDev/craft` | `main` con el commit inicial | `git push` |
 | Producción | https://craft-delta-nine.vercel.app | `curl` → HTTP 200 |
 | Proyecto Vercel | `craft` en el equipo Hobby `bernardps-projects-7a5c462a`, conectado a GitHub | `vercel link` |
-| Usuarios | `demo` (de muestra). Comandos: `npm run user:create / user:list / user:password` | `npm run user:list` |
+| Usuarios | `demo` (de muestra). Comandos: `npm run user:create / user:list / user:password / user:delete` | `npm run user:list` |
 | Base de datos | Neon `craft-db` (`DATABASE_URL` en los 3 entornos) | `vercel env ls` |
 | Node / npm | Node 26.3.1, npm 11.16.0 (sin pnpm ni `gh`) | `node -v`, `npm -v` |
 | Vercel CLI | 68.0.0, sesión `elbedev` | `vercel whoami` |
@@ -81,6 +81,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | Fecha | Qué se hizo | Verificación |
 |---|---|---|
+| 2026-11-27 | Meta 3 (Hito 1): tabla `designs`; crear (6 formatos + personalizado), listar, buscar, ordenar, renombrar, duplicar y eliminar; editor con título y lienzo vacío; Dialog, Toast y 404. Commit `ba5097a` | Chrome local (flujo completo); aislamiento con usuario temporal; producción con `curl`; `vercel logs` sin errores |
 | 2026-11-27 | Metas 1 y 2 (base): Better Auth con usuario y contraseña, sin registro; usuario `demo`; tokens y componentes; `/sign-in`, `/dashboard` (vista previa) y `/account`. Commit `c6f5d5c` | Build ✓, lint ✓; pruebas en Chrome local; en producción con `curl`: auth ✓, sign-up 400, rate limit 429 |
 | 2026-11-27 | Primer deploy de producción por Git (https://craft-delta-nine.vercel.app); `BETTER_AUTH_URL` en Production. Se leyó la guía de auth con Cache Components de Next 16.4.6 y se anotó en `plan/01` | `vercel ls` → Ready; `curl` → 200 |
 | 2026-11-27 | Meta 0: app Next 16.4.6 generada y subida a GitHub; proyecto Vercel `craft` creado y conectado al repo; Neon `craft-db` provisionado; `BETTER_AUTH_SECRET` en los 3 entornos | `npm run build` ✓, `git push` ✓, `vercel env ls` (solo nombres) |

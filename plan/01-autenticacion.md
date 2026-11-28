@@ -50,6 +50,7 @@ Better Auth 1.7 (docs en better-auth.com/docs, versión 1.7):
 - [x] 1.8 `npm run user:create -- <usuario> <contraseña> [nombre]`
 - [x] 1.9 `npm run user:list`: lista usuario, nombre y fecha de creación, sin datos sensibles
 - [x] 1.10 `npm run user:password -- <usuario> <nueva>`: restablecer la contraseña
+- [x] 1.10b `npm run user:delete -- <usuario>`: borra al usuario y, en cascada, sus sesiones y diseños
 - [x] 1.11 Crear el usuario de muestra `demo`. Su contraseña se guarda en `credenciales-demo.local.txt`, que está en `.gitignore`
 
 ### Interfaz (estilo de la meta 2)

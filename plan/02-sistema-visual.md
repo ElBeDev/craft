@@ -50,7 +50,7 @@ Medido con los estilos calculados de la página en el navegador:
 ## Tareas
 - [~] 2.1 Elegir la tipografía. **Provisional: Geist** (ya venía con Next; grotesca limpia y cercana). Falta compararla con alternativas. Probar Geist contra 1–2 alternativas libres con `next/font` y anotar la decisión en PLAN.md
 - [x] 2.2 Tokens en `src/app/globals.css` (tema de Tailwind): colores, radios, sombras suaves, espaciado y tamaños de texto. Modo claro primero; el oscuro queda para después
-- [~] 2.3 Componentes base. **Hechos:** `Button` (primario, outline, ghost, danger, partido con ⏎), `Field`, `Card`, `Tag`, `Counter`, `Skeleton`, `Logo`; los menús usan la Popover API nativa. **Faltan:** `Dialog`, `Toast` (se hacen en la meta 3, donde se usan) en `src/components/ui/`: `Button` (primario oscuro, secundario con borde, partido con ⏎), `Input`, `Label`, `Card`, `Tag` (rosa, azul, verde, naranja), `Counter` `(n)`, `Dialog`, `Menu`/`Dropdown`, `Toast`, `Skeleton`
+- [~] 2.3 Componentes base. **Hechos:** `Button` (primario, outline, ghost, danger, partido con ⏎), `Field`, `Card`, `Tag`, `Counter`, `Skeleton`, `Logo`; los menús usan la Popover API nativa. `Dialog` (sobre `<dialog>` nativo) y `Toast` hechos en la meta 3. **Falta:** nada de lo básico en `src/components/ui/`: `Button` (primario oscuro, secundario con borde, partido con ⏎), `Input`, `Label`, `Card`, `Tag` (rosa, azul, verde, naranja), `Counter` `(n)`, `Dialog`, `Menu`/`Dropdown`, `Toast`, `Skeleton`
 - [x] 2.4 `AppShell`: barra flotante y área de contenido. `MenuPanel` con la navegación
 - [ ] 2.5 Página interna `/dev/ui` (solo en desarrollo) que muestre todos los componentes para revisarlos
 - [~] 2.6 Accesibilidad básica: foco visible, contraste AA en texto y navegación con teclado en menús y diálogos
