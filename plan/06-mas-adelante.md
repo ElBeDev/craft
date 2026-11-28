@@ -6,7 +6,7 @@ Ideas ordenadas por prioridad tentativa. Cada una se convierte en su propio arch
 |---|---|---|
 | ~~Plantillas propias~~ → **[meta 7](07-plantillas.md)** | [docs/08-plantillas/](../docs/08-plantillas/) | ✅ Hecha |
 | ~~Kit de marca~~ → **[meta 8](08-marca.md)** | [docs/04-marca-y-marketing/brand-kit.md](../docs/04-marca-y-marketing/brand-kit.md) | ✅ Hecha |
-| ~~Páginas múltiples y modo presentación~~ → **[meta 9](09-paginas-y-presentacion.md)** | [docs/02-diseno-y-contenido/presentaciones.md](../docs/02-diseno-y-contenido/presentaciones.md) | En curso |
+| ~~Páginas múltiples y modo presentación~~ → **[meta 9](09-paginas-y-presentacion.md)** | [docs/02-diseno-y-contenido/presentaciones.md](../docs/02-diseno-y-contenido/presentaciones.md) | ✅ Hecha |
 | Redimensionar un diseño a otro formato | [docs/03-inteligencia-artificial/magic-switch.md](../docs/03-inteligencia-artificial/magic-switch.md) | Primero sin IA (escalar y reacomodar) |
 | IA: generar texto e imágenes, quitar fondo | [docs/03-inteligencia-artificial/](../docs/03-inteligencia-artificial/) | Vía Vercel AI Gateway (skill `ai-sdk`) |
 | Modo oscuro de la interfaz | [plan/02-sistema-visual.md](02-sistema-visual.md) | Los tokens ya preparados en la meta 2 |

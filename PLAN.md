@@ -34,7 +34,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | 6 | Más adelante (lista de ideas) | [plan/06-mas-adelante.md](plan/06-mas-adelante.md) | ⚪ Lista |
 | 7 | Plantillas propias y de inicio | [plan/07-plantillas.md](plan/07-plantillas.md) | ✅ Hecha |
 | 8 | Kit de marca | [plan/08-marca.md](plan/08-marca.md) | ✅ Hecha |
-| 9 | Páginas múltiples y modo presentación | [plan/09-paginas-y-presentacion.md](plan/09-paginas-y-presentacion.md) | 🟡 En curso |
+| 9 | Páginas múltiples y modo presentación | [plan/09-paginas-y-presentacion.md](plan/09-paginas-y-presentacion.md) | ✅ Hecha |
 
 **Orden:** 0 → 1 y 2 en paralelo (la autenticación ya usa el sistema visual) → 3 → 4 → 5 → 6.
 
@@ -85,6 +85,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | Fecha | Qué se hizo | Verificación |
 |---|---|---|
+| 2026-11-27 | Meta 9: formato v2 con páginas (migración automática desde v1), tira de páginas, PDF de varias páginas y modo presentación. Commit `5c4c5c9` | Chrome local (v1 → v2, 3 páginas, reordenar y deshacer, PDF de 3 páginas, presentación); producción: diseños v1 y v2 abren, logs sin errores |
 | 2026-11-27 | Meta 8: kit de marca (página `/brand`, panel Marca en el editor, "Mi marca" en el selector, aplicar fuentes de marca). Commit `0798b1b` | Chrome local; validación con script; producción `/brand` 200 y logs sin errores |
 | 2026-11-27 | Meta 7: plantillas propias (`is_template`) y 8 de inicio; página `/templates`; vista previa SVG con medición real; miniaturas copiadas con Blob `copy()`. Commit `205f44a` | Chrome local (crear, guardar, usar, editar); producción: `/templates` 200, la base confirma que Mis diseños excluye plantillas |
 | 2026-11-27 | Meta 5: Blob privado, subidas, imagen con recorte y ajustes, exportar PNG/JPG/PDF, miniaturas. Commit `3dae03b` | Chrome local (flujo completo); producción con `curl`: aislamiento de archivos y token de subida |
