@@ -29,7 +29,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | 1 | Inicio de sesión y cuentas | [plan/01-autenticacion.md](plan/01-autenticacion.md) | ✅ Hecha (faltan los 2 usuarios reales) |
 | 2 | Sistema visual y estructura de la app | [plan/02-sistema-visual.md](plan/02-sistema-visual.md) | 🟡 Casi; faltan `/dev/ui`, revisar en móvil y comparar tipografía |
 | 3 | Mis diseños (panel principal) | [plan/03-mis-disenos.md](plan/03-mis-disenos.md) | ✅ Hecha — **Hito 1 alcanzado** |
-| 4 | Editor (4A núcleo → 4E pulido) | [plan/04-editor.md](plan/04-editor.md) · [investigación](plan/04-editor-investigacion.md) | 🟡 En curso: 4A |
+| 4 | Editor (4A núcleo → 4E pulido) | [plan/04-editor.md](plan/04-editor.md) · [investigación](plan/04-editor-investigacion.md) | 🟡 4A ✅ 4B ✅ · siguiente: 4C (resto) y 4D |
 | 5 | Imágenes y exportación | [plan/05-imagenes-y-exportacion.md](plan/05-imagenes-y-exportacion.md) | ⚪ Pendiente |
 | 6 | Más adelante: plantillas, marca, IA, presentaciones | [plan/06-mas-adelante.md](plan/06-mas-adelante.md) | ⚪ Pendiente |
 
@@ -81,6 +81,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | Fecha | Qué se hizo | Verificación |
 |---|---|---|
+| 2026-11-27 | Meta 4A (núcleo: Konva, historial, zoom y paneo, selección, transformador, herramientas, texto en el lugar, autoguardado, atajos) y 4B (barra contextual, panel Posición, selector de color, orden, alinear y distribuir) | Build ✓, lint ✓; flujo completo en Chrome local; persistencia tras recargar |
 | 2026-11-27 | Investigación de editores (Canva, Figma, Express, Kittl, Penpot, Polotno, Photopea, tldraw) y de repos de GitHub; meta 4 replanteada en etapas 4A–4E. Polotno descartado por licencia comercial | Licencias leídas de `LICENSE` y npm; peers de react-konva = React ^19.3.0 |
 | 2026-11-27 | Meta 3 (Hito 1): tabla `designs`; crear (6 formatos + personalizado), listar, buscar, ordenar, renombrar, duplicar y eliminar; editor con título y lienzo vacío; Dialog, Toast y 404. Commit `ba5097a` | Chrome local (flujo completo); aislamiento con usuario temporal; producción con `curl`; `vercel logs` sin errores |
 | 2026-11-27 | Metas 1 y 2 (base): Better Auth con usuario y contraseña, sin registro; usuario `demo`; tokens y componentes; `/sign-in`, `/dashboard` (vista previa) y `/account`. Commit `c6f5d5c` | Build ✓, lint ✓; pruebas en Chrome local; en producción con `curl`: auth ✓, sign-up 400, rate limit 429 |

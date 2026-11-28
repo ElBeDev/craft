@@ -13,6 +13,9 @@ import {
 } from "./model";
 
 export type Tool = "select" | "hand" | "text" | "rect" | "ellipse" | "line";
+export type Rect = { x: number; y: number; width: number; height: number };
+export type ReorderMode = "forward" | "backward" | "front" | "back";
+export type AlignMode = "left" | "hcenter" | "right" | "top" | "vcenter" | "bottom";
 export type View = { scale: number; x: number; y: number };
 
 const HISTORY_LIMIT = 200;
@@ -34,6 +37,8 @@ export type EditorState = {
   future: DesignData[];
   lastMerge: { key: string; at: number } | null;
   clipboard: Element[];
+  /** El lienzo registra aquí cómo medir un elemento (caja visible, con rotación). */
+  measure: ((id: string) => Rect | null) | null;
   /** Texto que se está editando en el lugar (textarea encima del lienzo). */
   editingTextId: string | null;
 
@@ -47,6 +52,10 @@ export type EditorState = {
   paste: () => void;
   nudge: (dx: number, dy: number) => void;
   setBackground: (color: string, opts?: { mergeKey?: string }) => void;
+  reorder: (mode: ReorderMode) => void;
+  align: (mode: AlignMode) => void;
+  distribute: (axis: "h" | "v") => void;
+  toggleLock: () => void;
   undo: () => void;
   redo: () => void;
 
@@ -104,6 +113,7 @@ export function createEditorStore(init: { designId: string; width: number; heigh
       future: [],
       lastMerge: null,
       clipboard: [],
+      measure: null,
       editingTextId: null,
 
       apply: (fn, opts) => commit(fn(get().doc), opts?.mergeKey),
@@ -156,6 +166,79 @@ export function createEditorStore(init: { designId: string; width: number; heigh
       },
 
       setBackground: (color, opts) => get().apply((doc) => ({ ...doc, background: color }), opts),
+
+      reorder: (mode) => {
+        const ids = new Set(get().selectedIds);
+        if (!ids.size) return;
+        get().apply((doc) => {
+          const els = [...doc.elements];
+          const picked = els.filter((e) => ids.has(e.id));
+          const rest = els.filter((e) => !ids.has(e.id));
+          if (mode === "front") return { ...doc, elements: [...rest, ...picked] };
+          if (mode === "back") return { ...doc, elements: [...picked, ...rest] };
+          // Un nivel: mueve cada seleccionado una posición, respetando el orden.
+          const order = mode === "forward" ? [...els.keys()].reverse() : [...els.keys()];
+          for (const i of order) {
+            const j = mode === "forward" ? i + 1 : i - 1;
+            if (j < 0 || j >= els.length || !ids.has(els[i].id) || ids.has(els[j].id)) continue;
+            [els[i], els[j]] = [els[j], els[i]];
+          }
+          return { ...doc, elements: els };
+        });
+      },
+
+      align: (mode) => {
+        const { selectedIds, measure, page } = get();
+        if (!measure || !selectedIds.length) return;
+        const rects = new Map(selectedIds.map((id) => [id, measure(id)] as const).filter((r): r is [string, Rect] => !!r[1]));
+        if (!rects.size) return;
+        // Un elemento: se alinea a la página. Varios: entre ellos.
+        const all = [...rects.values()];
+        const box: Rect =
+          rects.size === 1
+            ? { x: 0, y: 0, width: page.width, height: page.height }
+            : (() => {
+                const x = Math.min(...all.map((r) => r.x));
+                const y = Math.min(...all.map((r) => r.y));
+                return { x, y, width: Math.max(...all.map((r) => r.x + r.width)) - x, height: Math.max(...all.map((r) => r.y + r.height)) - y };
+              })();
+        get().updateElements([...rects.keys()], (e) => {
+          const r = rects.get(e.id)!;
+          const dx = mode === "left" ? box.x - r.x : mode === "right" ? box.x + box.width - (r.x + r.width) : mode === "hcenter" ? box.x + box.width / 2 - (r.x + r.width / 2) : 0;
+          const dy = mode === "top" ? box.y - r.y : mode === "bottom" ? box.y + box.height - (r.y + r.height) : mode === "vcenter" ? box.y + box.height / 2 - (r.y + r.height / 2) : 0;
+          return { x: Math.round((e.x + dx) * 100) / 100, y: Math.round((e.y + dy) * 100) / 100 };
+        });
+      },
+
+      distribute: (axis) => {
+        const { selectedIds, measure } = get();
+        if (!measure || selectedIds.length < 3) return;
+        const items = selectedIds.map((id) => ({ id, r: measure(id) })).filter((i): i is { id: string; r: Rect } => !!i.r);
+        const pos = (r: Rect) => (axis === "h" ? r.x : r.y);
+        const size = (r: Rect) => (axis === "h" ? r.width : r.height);
+        items.sort((a, b) => pos(a.r) - pos(b.r));
+        const first = items[0].r;
+        const last = items.at(-1)!.r;
+        const total = pos(last) + size(last) - pos(first);
+        const gap = (total - items.reduce((sum, i) => sum + size(i.r), 0)) / (items.length - 1);
+        const delta = new Map<string, number>();
+        let cursor = pos(first);
+        for (const i of items) {
+          delta.set(i.id, cursor - pos(i.r));
+          cursor += size(i.r) + gap;
+        }
+        get().updateElements([...delta.keys()], (e) =>
+          axis === "h" ? { x: Math.round((e.x + delta.get(e.id)!) * 100) / 100 } : { y: Math.round((e.y + delta.get(e.id)!) * 100) / 100 },
+        );
+      },
+
+      toggleLock: () => {
+        const { selectedIds, doc } = get();
+        if (!selectedIds.length) return;
+        const lock = !selectedIds.every((id) => findElement(doc.elements, id)?.locked);
+        get().updateElements(selectedIds, () => ({ locked: lock }));
+        if (lock) set({ selectedIds: [] });
+      },
 
       undo: () => {
         const { past, future, doc, selectedIds } = get();
@@ -214,9 +297,18 @@ export function createEditorStore(init: { designId: string; width: number; heigh
       fitToScreen: () => {
         const { viewport, page } = get();
         if (!viewport.width) return;
-        const pad = Math.min(80, viewport.width * 0.08);
-        const scale = clampZoom(Math.min((viewport.width - pad * 2) / page.width, (viewport.height - pad * 2) / page.height));
-        set({ view: { scale, x: (viewport.width - page.width * scale) / 2, y: (viewport.height - page.height * scale) / 2 } });
+        // Deja espacio para la barra contextual (arriba) y las herramientas (abajo).
+        const padX = Math.min(64, viewport.width * 0.06);
+        const padTop = 76;
+        const padBottom = 72;
+        const scale = clampZoom(Math.min((viewport.width - padX * 2) / page.width, (viewport.height - padTop - padBottom) / page.height));
+        set({
+          view: {
+            scale,
+            x: (viewport.width - page.width * scale) / 2,
+            y: padTop + (viewport.height - padTop - padBottom - page.height * scale) / 2,
+          },
+        });
       },
     };
   });

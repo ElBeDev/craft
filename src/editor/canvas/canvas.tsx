@@ -48,6 +48,20 @@ export default function EditorCanvas({ onEditText }: { onEditText?: (id: string)
     return () => ro.disconnect();
   }, [store]);
 
+  // Registra cómo medir elementos (alinear y distribuir desde los paneles).
+  useEffect(() => {
+    store.setState({
+      measure: (id) => {
+        const stage = stageRef.current;
+        const content = stage?.findOne<Konva.Group>("#content");
+        const node = stage?.findOne(`#${CSS.escape(id)}`);
+        if (!content || !node) return null;
+        return node.getClientRect({ relativeTo: content, skipShadow: true });
+      },
+    });
+    return () => store.setState({ measure: null });
+  }, [store]);
+
   // Espacio mantenido = mano temporal.
   useEffect(() => {
     const isTyping = () => {

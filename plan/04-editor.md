@@ -28,39 +28,39 @@ Se valida al cargar y al guardar (`parseDesignData`). Las versiones futuras se m
 ## Etapas
 
 ### 4A — Núcleo del lienzo
-- [ ] Modelo, validación y store con historial (deshacer y rehacer; un arrastre = un paso)
-- [ ] Lienzo con zoom hacia el cursor (Ctrl/⌘ + rueda y pinch), paneo (rueda, Espacio + arrastrar, H), ajustar a pantalla (⇧1) y porcentaje editable abajo
-- [ ] Render de texto, rectángulo, elipse, línea y grupo
-- [ ] Selección: clic, Shift + clic, marco de selección y Esc. Lo bloqueado y oculto no se selecciona en el lienzo
-- [ ] Transformador: Shift mantiene proporción y salta 15° al rotar; Alt escala desde el centro; medidas y ángulo en vivo
-- [ ] Empujar con flechas (1 px; Shift = 10 px), eliminar, duplicar, copiar y pegar
-- [ ] Guardado automático + indicador "Guardando… / Guardado / Sin conexión" + aviso al salir
+- [x] Modelo, validación y store con historial (deshacer y rehacer; un arrastre = un paso)
+- [x] Lienzo con zoom hacia el cursor (Ctrl/⌘ + rueda y pinch), paneo (rueda, Espacio + arrastrar, H), ajustar a pantalla (⇧1) y porcentaje editable abajo
+- [x] Render de texto, rectángulo, elipse, línea y grupo
+- [x] Selección: clic, Shift + clic, marco de selección y Esc. Lo bloqueado y oculto no se selecciona en el lienzo
+- [x] Transformador: Shift mantiene proporción y salta 15° al rotar; Alt escala desde el centro; medidas y ángulo en vivo
+- [x] Empujar con flechas (1 px; Shift = 10 px), eliminar, duplicar, copiar y pegar
+- [x] Guardado automático + indicador "Guardando… / Guardado / Sin conexión" + aviso al salir
 - **Acepta si:** creas formas y texto, los mueves, transformas y deshaces; recargas la página y todo sigue igual
 
 ### 4B — Herramientas, paneles y barra contextual
-- [ ] Riel izquierdo (Texto, Elementos, Capas) con panel plegable
-- [ ] Panel Texto: Título, Subtítulo y Cuerpo, más combinaciones prediseñadas. Clic inserta al centro y arrastrar coloca donde se suelta
-- [ ] Panel Elementos: formas básicas y líneas, con la misma inserción
-- [ ] Herramientas con atajo: V, T, R, O, L. T y clic = texto de ancho automático; T y arrastrar = texto de ancho fijo; R/O/L dibujan arrastrando
-- [ ] Barra contextual fija sobre el lienzo, según la selección. Texto: fuente, tamaño, color, negrita, cursiva, alineación, interlineado, espaciado y mayúsculas. Formas: relleno, borde, grosor y radio. Todos: opacidad, orden y bloquear
-- [ ] Panel "Posición" plegable a la derecha: X, Y, W, H, rotación, alinear con la página y entre elementos, y distribuir
-- [ ] Selector de color: HEX, opacidad, recientes y colores del documento
-- [ ] Fondo del diseño editable (clic en vacío → barra contextual del fondo)
+- [x] Riel izquierdo (Texto, Elementos, Capas) con panel plegable
+- [x] Panel Texto: Título, Subtítulo y Cuerpo, más combinaciones prediseñadas. Clic inserta al centro y arrastrar coloca donde se suelta
+- [x] Panel Elementos: formas básicas y líneas, con la misma inserción
+- [x] Herramientas con atajo: V, T, R, O, L. T y clic = texto de ancho automático; T y arrastrar = texto de ancho fijo; R/O/L dibujan arrastrando
+- [x] Barra contextual fija sobre el lienzo, según la selección. Texto: fuente, tamaño, color, negrita, cursiva, alineación, interlineado, espaciado y mayúsculas. Formas: relleno, borde, grosor y radio. Todos: opacidad, orden y bloquear
+- [x] Panel "Posición" plegable a la derecha: X, Y, W, H, rotación, alinear con la página y entre elementos, y distribuir
+- [x] Selector de color: HEX, opacidad, recientes y colores del documento
+- [x] Fondo del diseño editable (clic en vacío → barra contextual del fondo)
 - **Acepta si:** con el ratón y sin atajos se puede hacer un post completo con títulos y formas
 
 ### 4C — Texto de primera
-- [ ] Edición en el lugar con doble clic (textarea encima, mismo estilo, Esc o clic fuera confirma)
-- [ ] Asas laterales = ancho y reacomodo; esquinas = escalan el tamaño de fuente
-- [ ] Fuentes: una lista curada de Google Fonts cargada bajo demanda con `FontFace`. El lienzo se vuelve a dibujar cuando la fuente carga
-- [ ] ⇧⌘. / ⇧⌘, cambian el tamaño
+- [x] Edición en el lugar con doble clic (textarea encima, mismo estilo, Esc o clic fuera confirma)
+- [x] Asas laterales = ancho y reacomodo; esquinas = escalan el tamaño de fuente
+- [x] Fuentes: una lista curada de Google Fonts cargada bajo demanda con `FontFace`. El lienzo se vuelve a dibujar cuando la fuente carga
+- [x] ⇧⌘. / ⇧⌘, cambian el tamaño
 - **Acepta si:** el texto se ve igual en el lienzo y en la edición, sin saltos
 
 ### 4D — Precisión y organización
 - [ ] Snapping a bordes y centros de la página y de otros elementos: guías magenta, umbral de 8 px de pantalla, ⌘/Ctrl lo desactiva
 - [ ] Panel de capas: reordenar arrastrando, renombrar con doble clic, ojo y candado, agrupar y desagrupar (⌘G / ⇧⌘G), doble clic entra al grupo
-- [ ] Orden: ⌘] / ⌘[ y ⌥⌘] / ⌥⌘[
+- [x] Orden: ⌘] / ⌘[ y ⌥⌘] / ⌥⌘[
 - [ ] Menú contextual (clic derecho) según la selección
-- [ ] Hoja de atajos con "?"
+- [x] Hoja de atajos con "?"
 - **Acepta si:** alinear y ordenar 10 elementos es rápido y predecible
 
 ### 4E — Pulido
@@ -68,6 +68,30 @@ Se valida al cargar y al guardar (`parseDesignData`). Las versiones futuras se m
 - [ ] Estados vacíos: pista en el lienzo ("Pulsa T para escribir o elige algo del panel")
 - [ ] Accesibilidad: foco visible en paneles, `prefers-reduced-motion` y botones con `aria-label`
 - [ ] Prueba completa en producción
+
+## Resultado parcial (2026-11-27)
+- **4A ✅ y 4B ✅**, probadas en Chrome (local):
+  - Insertar título y combinaciones; deshacer.
+  - Arrastrar.
+  - Dibujar un rectángulo con R.
+  - Editar texto con doble clic y Esc.
+  - Escalar texto por la esquina: la fuente crece sin deformarse.
+  - Recargar: todo persiste.
+  - Marco de selección; zoom + y ⇧1.
+  - Cambiar la fuente a Bebas Neue (carga bajo demanda).
+  - Alinear al centro de la página.
+  - Cambiar color con el selector.
+  - Fondo editable sin selección.
+- Archivos:
+  - `src/editor/` (model, store, insert, fonts, text-editor, use-autosave, use-shortcuts)
+  - `src/editor/canvas/` (canvas, element-node, transform)
+  - `src/editor/ui/` (side-panel, layers-panel, bottom-bar, context-toolbar, position-panel, color-picker, shortcuts-dialog)
+- Aprendizajes:
+  - tinykeys 4 ignora por defecto las teclas mantenidas (`event.repeat`); se pasa `ignore` propio para poder empujar manteniendo una flecha.
+  - Un selector de zustand que devuelve un arreglo nuevo causa un ciclo infinito: se selecciona `doc` y se deriva con `useMemo`.
+  - El Transformer de Konva mueve todos los nodos seleccionados y cada uno dispara su `dragend`: se juntan en un solo paso con `requestAnimationFrame`.
+  - El store es por editor (contexto), no global, porque Next mantiene ocultas las rutas visitadas (`<Activity>`).
+- **No probado aún:** pinch en trackpad, Espacio + arrastrar, empujar con flechas, copiar y pegar, distribuir, rotación con Shift.
 
 ## Para después (metas 5 y 6)
 Imágenes, marcos y recorte; reemplazar imagen arrastrando; medir distancias con Alt; paleta de comandos (⌘K o "/"); cuentagotas; paleta de marca; páginas; historial de versiones; degradados; reglas y guías; cola local sin conexión.

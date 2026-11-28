@@ -12,6 +12,8 @@ import type { DesignData, Element } from "@/editor/model";
 import { createEditorStore, EditorStoreContext, useEditor, type EditorStore } from "@/editor/store";
 import { TextEditor } from "@/editor/text-editor";
 import { BottomBar } from "@/editor/ui/bottom-bar";
+import { ContextToolbar } from "@/editor/ui/context-toolbar";
+import { PositionPanel } from "@/editor/ui/position-panel";
 import { ShortcutsDialog } from "@/editor/ui/shortcuts-dialog";
 import { SidePanel, type PanelKey } from "@/editor/ui/side-panel";
 import { useAutosave, type SaveStatus } from "@/editor/use-autosave";
@@ -32,6 +34,7 @@ export function EditorShell({ design }: Props) {
   const status = useAutosave(store);
   const [panel, setPanel] = useState<PanelKey | null>("text");
   const [helpOpen, setHelpOpen] = useState(false);
+  const [positionOpen, setPositionOpen] = useState(false);
   const shortcutsExtra = useMemo(() => ({ onShowHelp: () => setHelpOpen(true) }), []);
   useShortcuts(store, shortcutsExtra);
   useDocumentFonts(store);
@@ -45,9 +48,11 @@ export function EditorShell({ design }: Props) {
           <main className="relative min-w-0 flex-1 overflow-hidden rounded-panel" aria-label="Lienzo">
             <EditorCanvas onEditText={(id) => store.getState().setEditingText(id)} />
             <TextEditor />
+            <ContextToolbar positionOpen={positionOpen} onTogglePosition={() => setPositionOpen((o) => !o)} />
             <EmptyHint />
             <BottomBar onShowHelp={() => setHelpOpen(true)} />
           </main>
+          {positionOpen && <PositionPanel onClose={() => setPositionOpen(false)} />}
         </div>
       </div>
       <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
@@ -160,7 +165,7 @@ function EmptyHint() {
   const editing = useEditor((s) => !!s.editingTextId);
   if (!empty || editing) return null;
   return (
-    <p className="surface pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 px-4 py-2 text-sm text-ink-soft">
+    <p className="surface pointer-events-none absolute left-1/2 top-[68px] z-10 -translate-x-1/2 px-4 py-2 text-sm text-ink-soft">
       Pulsa <kbd className="rounded bg-surface-sunken px-1.5 font-sans font-medium">T</kbd> y haz clic para escribir, o elige algo del panel.
     </p>
   );
