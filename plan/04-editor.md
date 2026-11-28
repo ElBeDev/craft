@@ -120,6 +120,11 @@ Se valida al cargar y al guardar (`parseDesignData`). Las versiones futuras se m
   | Dibujar la capa de contenido | 1.1 ms | — | — |
   | Arrastrar 1 elemento (desarrollo) | 16.7 ms (60 fps) | 28.7 ms | 34 ms |
   | Arrastrar los 200 seleccionados (desarrollo) | 16.7 ms (60 fps) | 35.1 ms | 32 ms |
+  | Dibujar la capa (producción) | 0.9 ms | — | — |
+  | Arrastrar 1 elemento (producción) | 16.6 ms (60 fps) | 17.6 ms | 33 ms |
+  | Arrastrar los 200 seleccionados (producción) | 16.7 ms (60 fps) | 17.5 ms | 32 ms |
+
+  **Conclusión:** fluido con 200 elementos; no hace falta optimizar más por ahora. El diseño de prueba «Prueba 200 elementos» quedó en la cuenta `demo`.
 
 ## Para después (metas 5 y 6)
 Imágenes, marcos y recorte; reemplazar imagen arrastrando; medir distancias con Alt; paleta de comandos (⌘K o "/"); cuentagotas; paleta de marca; páginas; historial de versiones; degradados; reglas y guías; cola local sin conexión.
