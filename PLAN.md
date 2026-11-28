@@ -43,8 +43,10 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | Cosa | Estado | Cómo se verificó |
 |---|---|---|
-| Carpeta local `/Volumes/work/craft` | `docs/`, `plan/`, `PLAN.md`, `CLAUDE.md`, `canva-servicios.md` | `ls` |
-| Repo GitHub `ElBeDev/craft` | Vacío al 2026-11-27 | `git ls-remote` |
+| Carpeta local `/Volumes/work/craft` | App Next.js + `docs/`, `plan/`, `PLAN.md`, `CLAUDE.md`; repo git en `main` | `ls`, `git status` |
+| Repo GitHub `ElBeDev/craft` | `main` con el commit inicial | `git push` |
+| Proyecto Vercel | `craft` en el equipo Hobby `bernardps-projects-7a5c462a`, conectado a GitHub | `vercel link` |
+| Base de datos | Neon `craft-db` (`DATABASE_URL` en los 3 entornos) | `vercel env ls` |
 | Node / npm | Node 26.3.1, npm 11.16.0 (sin pnpm ni `gh`) | `node -v`, `npm -v` |
 | Vercel CLI | 68.0.0, sesión `elbedev` | `vercel whoami` |
 | Conexión a Vercel | ✅ (antes la bloqueaba Cloudflare WARP; si vuelve a fallar, revisar WARP) | `vercel whoami` |
@@ -77,6 +79,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | Fecha | Qué se hizo | Verificación |
 |---|---|---|
+| 2026-11-27 | Meta 0: app Next 16.4.6 generada y subida a GitHub; proyecto Vercel `craft` creado y conectado al repo; Neon `craft-db` provisionado; `BETTER_AUTH_SECRET` en los 3 entornos | `npm run build` ✓, `git push` ✓, `vercel env ls` (solo nombres) |
 | 2026-11-27 | El plan se dividió en metas (`plan/00` a `plan/06`) y se agregó la dirección visual inspirada en vs-goods.store | Revisión de la página en el navegador: colores, radios y tipografía obtenidos de los estilos calculados |
 | 2026-11-27 | Setup de Vercel según https://vercel.com/get-started.md: CLI 68.0.0 con sesión `elbedev`; plugin ya instalado; MCP configurado, falta OAuth. No se creó proyecto | `vercel whoami`, revisión de configs |
 | 2026-11-27 | La CLI fallaba por Cloudflare WARP (`76.76.21.21` daba timeout por `utun9`); el usuario lo resolvió | `curl`, `fetch` de Node, `route -n get` |
