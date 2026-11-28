@@ -13,7 +13,8 @@ export async function GET(request: Request, ctx: RouteContext<"/api/share/[token
   const design = await getSharedDesign(token);
   if (!design) return notFound();
   const pathname = path.map(decodeURIComponent).join("/");
-  if (pathname.includes("..") || !pathname.startsWith(`uploads/${design.userId}/`)) return notFound();
+  // Subidas del dueño o imágenes de la biblioteca común (meta 14).
+  if (pathname.includes("..") || !(pathname.startsWith(`uploads/${design.userId}/`) || pathname.startsWith("library/"))) return notFound();
   if (!JSON.stringify(design.data).includes(`"/api/files/${pathname}"`)) return notFound();
 
   const result = await get(pathname, {

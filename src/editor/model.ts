@@ -123,8 +123,8 @@ const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFin
 const isStr = (v: unknown, max = 5000): v is string => typeof v === "string" && v.length <= max;
 const isColor = (v: unknown): v is string => typeof v === "string" && /^(#[0-9a-f]{3,8}|transparent)$/i.test(v);
 const isBool = (v: unknown): v is boolean => typeof v === "boolean";
-/** Solo imágenes servidas por nuestra ruta de archivos. */
-export const IMAGE_SRC = /^\/api\/files\/uploads\/[A-Za-z0-9_-]{1,64}\/[A-Za-z0-9._-]{1,200}$/;
+/** Solo imágenes servidas por nuestra ruta de archivos: subidas del usuario o la biblioteca común (meta 14). */
+export const IMAGE_SRC = /^\/api\/files\/(uploads\/[A-Za-z0-9_-]{1,64}|library\/[A-Za-z0-9_-]{1,64})\/[A-Za-z0-9._-]{1,200}$/;
 
 function checkBase(e: Record<string, unknown>) {
   return (

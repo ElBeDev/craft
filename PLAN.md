@@ -39,6 +39,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | 11 | Quitar fondo (en el navegador) | [plan/11-quitar-fondo.md](plan/11-quitar-fondo.md) | ✅ Hecho |
 | 12 | Compartir por enlace de solo lectura | [plan/12-compartir.md](plan/12-compartir.md) | ✅ Hecha |
 | 13 | Modo oscuro | [plan/13-modo-oscuro.md](plan/13-modo-oscuro.md) | ✅ Hecha |
+| 14 | Biblioteca de plantillas con licencia libre (Figma Community CC BY) y fotos de Pexels | [plan/14-biblioteca-plantillas.md](plan/14-biblioteca-plantillas.md) | 🟡 En curso |
 
 **Orden:** 0 → 1 y 2 en paralelo (la autenticación ya usa el sistema visual) → 3 → 4 → 5 → 6.
 
@@ -89,6 +90,8 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | Fecha | Qué se hizo | Verificación |
 |---|---|---|
+| 2026-11-27 | Meta 14 (infraestructura): tabla `library_templates` (migración 0007), imágenes `library/…`, conversor Figma → Craft, script `import-figma.mts` (con Pexels opcional) y galería Biblioteca en Plantillas | `scripts/test-figma-convert.mts` ✓; Chrome local: Plantillas muestra la Biblioteca vacía sin errores; build ✓ |
+| 2026-11-27 | Decisión del usuario: biblioteca de plantillas con licencia libre (no copiar de Canva u otros) y fotos de stock libres. Fuente elegida: Figma Community (CC BY 4.0 por defecto) y Pexels | Licencias revisadas en la ayuda de Figma y Pexels |
 | 2026-11-27 | Pendientes del editor: guías al redimensionar, editar texto dentro de grupos (también girados), Enter de campos numéricos ya no dispara atajos; prueba de rendimiento con 200 elementos | Chrome local: snap exacto a x = 648; edición en grupo sin girar y a 30°; arrastre de 1 y de 200 elementos a 60 fps de mediana (desarrollo); en producción p95 de 17.5 ms. Commit `0e03470` |
 | 2026-11-27 | Meta 13: modo oscuro (Sistema / Claro / Oscuro) con tokens redefinidos en `data-theme="dark"`, script en `<head>` sin destello y selector en el menú Cuenta y Mi cuenta | Chrome local: panel, editor, diálogos, plantillas y marca en oscuro; recarga sin errores de hidratación; Sistema sigue al sistema operativo. Producción: script en el HTML, panel oscuro con Sistema, logs sin errores. Commit `309965e` |
 | 2026-11-27 | Meta 12: enlace de solo lectura (`designs.share_token`, migración 0006), visor público `/v/<token>` con Konva, imágenes por `/api/share` con 3 comprobaciones, botón Compartir en el editor | Chrome local (3 páginas idénticas; desactivar y reactivar); `curl` sin cookies: imagen propia 200, otra subida 404, `..` 404, enlace desactivado 404. Producción: mismas pruebas con `curl` y visor en Chrome; logs sin errores. Commit `291b674` |

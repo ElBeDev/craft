@@ -13,6 +13,7 @@ import { CUSTOM_LIMITS, FORMATS, isPresetKind, kindLabel } from "@/lib/formats";
 import { requireUserId } from "@/lib/session";
 import { STARTER_TEMPLATES } from "@/lib/starter-templates";
 import { isDesignId } from "./designs";
+import { getLibraryTemplate } from "./library";
 
 /** Copia la miniatura de un diseño a otro (cada uno tiene su propio archivo). */
 async function copyThumbnail(userId: string, fromId: string, fromUrl: string | null, toId: string) {
@@ -152,12 +153,17 @@ export async function saveAsTemplate(id: string): Promise<ActionResult> {
 }
 
 /** Crea un diseño nuevo desde una plantilla propia o una de inicio, y lo abre. */
-export async function createFromTemplate(input: { templateId: string } | { starter: string }) {
+export async function createFromTemplate(input: { templateId: string } | { starter: string } | { library: string }) {
   const userId = await requireUserId();
   let values: { title: string; kind: string; width: number; height: number; data: typeof designs.$inferInsert.data };
   let fromTemplate: { id: string; thumbnailUrl: string | null } | null = null;
 
-  if ("starter" in input) {
+  if ("library" in input) {
+    // Meta 14: plantilla de la biblioteca común (cualquier usuario con sesión).
+    const t = isDesignId(input.library) ? await getLibraryTemplate(input.library) : null;
+    if (!t) return { ok: false, error: "Plantilla no encontrada." } satisfies ActionResult;
+    values = { title: t.title, kind: t.kind, width: t.width, height: t.height, data: t.data };
+  } else if ("starter" in input) {
     const st = STARTER_TEMPLATES.find((t) => t.key === input.starter);
     if (!st) return { ok: false, error: "Plantilla no encontrada." } satisfies ActionResult;
     values = { title: st.title, kind: st.kind, width: st.width, height: st.height, data: st.data };

@@ -63,3 +63,27 @@ export const brandKits = pgTable("brand_kits", {
   data: jsonb("data").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+// Meta 14: biblioteca común de plantillas de fuentes con licencia libre (la ven todas las cuentas).
+export const libraryTemplates = pgTable(
+  "library_templates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    category: text("category").notNull(),
+    kind: text("kind").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    data: jsonb("data").$type<DesignData>().notNull(),
+    /** Crédito obligatorio (CC BY): autor, enlace al original y licencia. */
+    creditAuthor: text("credit_author").notNull(),
+    creditUrl: text("credit_url").notNull(),
+    license: text("license").notNull(),
+    /** Créditos de fotos (p. ej. Pexels): [{ author, url }]. */
+    photoCredits: jsonb("photo_credits").$type<{ author: string; url: string }[]>().notNull().default([]),
+    /** Origen para no importar dos veces: figma:<archivo>:<nodo>. */
+    sourceKey: text("source_key").notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("library_templates_category_idx").on(t.category, t.createdAt)],
+);

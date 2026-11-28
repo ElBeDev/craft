@@ -50,6 +50,13 @@
       "when": 1795836938278,
       "tag": "0006_share-token",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795841473887,
+      "tag": "0007_library-templates",
+      "breakpoints": true
     }
   ]
 }
