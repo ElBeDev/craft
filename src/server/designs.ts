@@ -19,6 +19,7 @@ export type DesignSummary = {
   width: number;
   height: number;
   thumbnailUrl: string | null;
+  isTemplate: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -30,6 +31,7 @@ const summaryColumns = {
   width: designs.width,
   height: designs.height,
   thumbnailUrl: designs.thumbnailUrl,
+  isTemplate: designs.isTemplate,
   createdAt: designs.createdAt,
   updatedAt: designs.updatedAt,
 };
@@ -43,7 +45,22 @@ function serialize<T extends { createdAt: Date; updatedAt: Date }>(row: T) {
 
 export async function listMyDesigns(): Promise<DesignSummary[]> {
   const user = await getCurrentUser();
-  const rows = await db.select(summaryColumns).from(designs).where(eq(designs.userId, user.id)).orderBy(desc(designs.updatedAt));
+  const rows = await db
+    .select(summaryColumns)
+    .from(designs)
+    .where(and(eq(designs.userId, user.id), eq(designs.isTemplate, false)))
+    .orderBy(desc(designs.updatedAt));
+  return rows.map(serialize);
+}
+
+/** Plantillas propias (diseños con is_template). */
+export async function listMyTemplates(): Promise<DesignSummary[]> {
+  const user = await getCurrentUser();
+  const rows = await db
+    .select(summaryColumns)
+    .from(designs)
+    .where(and(eq(designs.userId, user.id), eq(designs.isTemplate, true)))
+    .orderBy(desc(designs.updatedAt));
   return rows.map(serialize);
 }
 

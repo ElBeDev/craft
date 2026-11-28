@@ -1,5 +1,6 @@
 "use server";
 
+import { copy, del } from "@vercel/blob";
 import { and, eq, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
@@ -8,7 +9,20 @@ import { designs } from "@/db/schema";
 import { MAX_DESIGN_BYTES, parseDesignData } from "@/editor/model";
 import { CUSTOM_LIMITS, FORMATS, isPresetKind } from "@/lib/formats";
 import { requireUserId } from "@/lib/session";
+import { STARTER_TEMPLATES } from "@/lib/starter-templates";
 import { isDesignId } from "./designs";
+
+/** Copia la miniatura de un diseño a otro (cada uno tiene su propio archivo). */
+async function copyThumbnail(userId: string, fromId: string, fromUrl: string | null, toId: string) {
+  if (!fromUrl) return null;
+  const to = `thumbnails/${userId}/${toId}.png`;
+  try {
+    await copy(`thumbnails/${userId}/${fromId}.png`, to, { access: "private", contentType: "image/png", addRandomSuffix: false, allowOverwrite: true });
+    return `/api/files/${to}?v=${Date.now()}`;
+  } catch {
+    return null;
+  }
+}
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -88,16 +102,20 @@ export async function duplicateDesign(id: string): Promise<ActionResult> {
     .where(and(eq(designs.id, id), eq(designs.userId, userId)))
     .limit(1);
   if (!src) return { ok: false, error: "Diseño no encontrado." };
-  await db.insert(designs).values({
-    userId,
-    title: `${src.title} (copia)`.slice(0, TITLE_MAX),
-    kind: src.kind,
-    width: src.width,
-    height: src.height,
-    data: src.data,
-    // La miniatura se regenera al guardar (meta 5); así no comparten archivo.
-    thumbnailUrl: null,
-  });
+  const [row] = await db
+    .insert(designs)
+    .values({
+      userId,
+      title: `${src.title} (copia)`.slice(0, TITLE_MAX),
+      kind: src.kind,
+      width: src.width,
+      height: src.height,
+      data: src.data,
+      isTemplate: src.isTemplate,
+    })
+    .returning({ id: designs.id });
+  const thumb = await copyThumbnail(userId, src.id, src.thumbnailUrl, row.id);
+  if (thumb) await db.update(designs).set({ thumbnailUrl: thumb }).where(eq(designs.id, row.id));
   refresh();
   return { ok: true };
 }
@@ -110,6 +128,53 @@ export async function deleteDesign(id: string): Promise<ActionResult> {
     .where(and(eq(designs.id, id), eq(designs.userId, userId)))
     .returning({ id: designs.id });
   if (!deleted.length) return { ok: false, error: "Diseño no encontrado." };
+  await del(`thumbnails/${userId}/${id}.png`).catch(() => {});
   refresh();
   return { ok: true };
+}
+
+/** Guarda una copia del diseño como plantilla propia (el original no cambia). */
+export async function saveAsTemplate(id: string): Promise<ActionResult> {
+  const userId = await requireUserId();
+  if (!isDesignId(id)) return { ok: false, error: "Diseño no encontrado." };
+  const [src] = await db.select().from(designs).where(and(eq(designs.id, id), eq(designs.userId, userId))).limit(1);
+  if (!src) return { ok: false, error: "Diseño no encontrado." };
+  const [row] = await db
+    .insert(designs)
+    .values({ userId, title: src.title, kind: src.kind, width: src.width, height: src.height, data: src.data, isTemplate: true })
+    .returning({ id: designs.id });
+  const thumb = await copyThumbnail(userId, src.id, src.thumbnailUrl, row.id);
+  if (thumb) await db.update(designs).set({ thumbnailUrl: thumb }).where(eq(designs.id, row.id));
+  refresh();
+  return { ok: true };
+}
+
+/** Crea un diseño nuevo desde una plantilla propia o una de inicio, y lo abre. */
+export async function createFromTemplate(input: { templateId: string } | { starter: string }) {
+  const userId = await requireUserId();
+  let values: { title: string; kind: string; width: number; height: number; data: typeof designs.$inferInsert.data };
+  let fromTemplate: { id: string; thumbnailUrl: string | null } | null = null;
+
+  if ("starter" in input) {
+    const st = STARTER_TEMPLATES.find((t) => t.key === input.starter);
+    if (!st) return { ok: false, error: "Plantilla no encontrada." } satisfies ActionResult;
+    values = { title: st.title, kind: st.kind, width: st.width, height: st.height, data: st.data };
+  } else {
+    if (!isDesignId(input.templateId)) return { ok: false, error: "Plantilla no encontrada." } satisfies ActionResult;
+    const [t] = await db
+      .select()
+      .from(designs)
+      .where(and(eq(designs.id, input.templateId), eq(designs.userId, userId), eq(designs.isTemplate, true)))
+      .limit(1);
+    if (!t) return { ok: false, error: "Plantilla no encontrada." } satisfies ActionResult;
+    values = { title: t.title, kind: t.kind, width: t.width, height: t.height, data: t.data };
+    fromTemplate = { id: t.id, thumbnailUrl: t.thumbnailUrl };
+  }
+
+  const [row] = await db.insert(designs).values({ userId, ...values }).returning({ id: designs.id });
+  if (fromTemplate) {
+    const thumb = await copyThumbnail(userId, fromTemplate.id, fromTemplate.thumbnailUrl, row.id);
+    if (thumb) await db.update(designs).set({ thumbnailUrl: thumb }).where(eq(designs.id, row.id));
+  }
+  redirect(`/design/${row.id}`);
 }

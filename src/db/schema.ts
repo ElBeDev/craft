@@ -1,7 +1,7 @@
 // Punto de entrada del esquema. Las tablas de Better Auth se generan en
 // auth-schema.ts con `npm run auth:generate`; las tablas propias de Craft
 // se agregan aquí en sus metas.
-import { index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
 
 export * from "./auth-schema";
@@ -25,10 +25,12 @@ export const designs = pgTable(
     height: integer("height").notNull(),
     data: jsonb("data").$type<DesignData>().notNull().default(EMPTY_DESIGN),
     thumbnailUrl: text("thumbnail_url"),
+    /** Meta 7: las plantillas propias son diseños con esta marca. */
+    isTemplate: boolean("is_template").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [index("designs_user_updated_idx").on(t.userId, t.updatedAt)],
+  (t) => [index("designs_user_updated_idx").on(t.userId, t.updatedAt), index("designs_user_template_idx").on(t.userId, t.isTemplate, t.updatedAt)],
 );
 
 // Meta 5: imágenes subidas por cada usuario (los archivos viven en Vercel Blob, privado).

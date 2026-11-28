@@ -2,14 +2,14 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Redo2, Undo2 } from "lucide-react";
+import { LayoutTemplate, Redo2, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Tag } from "@/components/ui/misc";
 import { toast } from "@/components/ui/toast";
 import { ensureFont } from "@/editor/fonts";
 import type { DesignData, Element } from "@/editor/model";
-import { createEditorStore, EditorStoreContext, useEditor, type EditorStore } from "@/editor/store";
+import { createEditorStore, EditorStoreContext, useEditor, useEditorStoreApi, type EditorStore } from "@/editor/store";
 import { TextEditor } from "@/editor/text-editor";
 import { BottomBar } from "@/editor/ui/bottom-bar";
 import { ContextMenu } from "@/editor/ui/context-menu";
@@ -23,13 +23,13 @@ import { useThumbnail } from "@/editor/use-thumbnail";
 import { useShortcuts } from "@/editor/use-shortcuts";
 import { cn } from "@/lib/cn";
 import { kindColor, kindLabel } from "@/lib/formats";
-import { renameDesign } from "@/server/design-actions";
+import { renameDesign, saveAsTemplate, saveDesignContent } from "@/server/design-actions";
 
 // Konva solo funciona en el navegador.
 const EditorCanvas = dynamic(() => import("@/editor/canvas/canvas"), { ssr: false });
 
 type Props = {
-  design: { id: string; title: string; kind: string; width: number; height: number; updatedAt: string; data: DesignData };
+  design: { id: string; title: string; kind: string; width: number; height: number; updatedAt: string; isTemplate: boolean; data: DesignData };
 };
 
 export function EditorShell({ design, userId }: Props & { userId: string }) {
@@ -96,6 +96,25 @@ function TopBar({ design, status }: { design: Props["design"]; status: SaveStatu
   const canRedo = useEditor((s) => s.future.length > 0);
   const undo = useEditor((s) => s.undo);
   const redo = useEditor((s) => s.redo);
+  const store = useEditorStoreApi();
+  const [savingTemplate, setSavingTemplate] = useState(false);
+
+  async function onSaveTemplate() {
+    setSavingTemplate(true);
+    try {
+      // Primero guarda lo último del lienzo, para que la plantilla salga completa.
+      const saved = await saveDesignContent(design.id, store.getState().doc);
+      if (!saved.ok) throw new Error(saved.error);
+      window.dispatchEvent(new Event("craft:leave-editor")); // miniatura al día
+      const r = await saveAsTemplate(design.id);
+      if (!r.ok) throw new Error(r.error);
+      toast("Guardado en Mis plantillas");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "No se pudo guardar la plantilla.", "error");
+    } finally {
+      setSavingTemplate(false);
+    }
+  }
 
   function saveTitle() {
     const next = title.trim();
@@ -158,7 +177,20 @@ function TopBar({ design, status }: { design: Props["design"]; status: SaveStatu
           <span aria-hidden className={cn("size-1.5 rounded-full", status === "saved" ? "bg-green" : status === "saving" || status === "pending" ? "bg-blue animate-pulse" : "bg-orange")} />
           {STATUS_TEXT[status]}
         </span>
-        <Tag color={kindColor(design.kind)} className="hidden lg:inline-flex">
+        {design.isTemplate ? (
+          <Tag color="blue">Plantilla</Tag>
+        ) : (
+          <button
+            type="button"
+            onClick={onSaveTemplate}
+            disabled={savingTemplate}
+            title="Guardar una copia en Mis plantillas"
+            className={buttonClasses({ variant: "ghost", size: "sm", className: "hidden md:inline-flex" })}
+          >
+            <LayoutTemplate size={15} /> {savingTemplate ? "Guardando…" : "Guardar como plantilla"}
+          </button>
+        )}
+        <Tag color={kindColor(design.kind)} className="hidden xl:inline-flex">
           {kindLabel(design.kind)} · {design.width}×{design.height}
         </Tag>
         <ExportMenu title={title} kind={design.kind} />

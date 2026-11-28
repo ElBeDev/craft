@@ -32,6 +32,7 @@ async function Editor({ params }: { params: PageProps<"/design/[id]">["params"] 
         width: design.width,
         height: design.height,
         updatedAt: design.updatedAt,
+        isTemplate: design.isTemplate,
         // Si el contenido guardado no es válido, el editor abre vacío en vez de fallar.
         data: parseDesignData(design.data) ?? EMPTY_DESIGN,
       }}

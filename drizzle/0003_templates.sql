@@ -1,0 +1,2 @@
+ALTER TABLE "designs" ADD COLUMN "is_template" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+CREATE INDEX "designs_user_template_idx" ON "designs" USING btree ("user_id","is_template","updated_at");

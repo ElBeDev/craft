@@ -4,7 +4,7 @@ Ideas ordenadas por prioridad tentativa. Cada una se convierte en su propio arch
 
 | Idea | Referencia | Nota |
 |---|---|---|
-| Plantillas propias (guardar un diseño como plantilla y crear desde plantilla) | [docs/08-plantillas/](../docs/08-plantillas/) | Reutiliza `designs` con una marca `isTemplate` |
+| ~~Plantillas propias~~ → **[meta 7](07-plantillas.md)** | [docs/08-plantillas/](../docs/08-plantillas/) | En curso |
 | Kit de marca: colores, fuentes y logos del usuario | [docs/04-marca-y-marketing/brand-kit.md](../docs/04-marca-y-marketing/brand-kit.md) | Paletas rápidas en el editor |
 | Páginas múltiples y modo presentación | [docs/02-diseno-y-contenido/presentaciones.md](../docs/02-diseno-y-contenido/presentaciones.md) | Cambia el esquema del JSON (`pages[]`) |
 | Redimensionar un diseño a otro formato | [docs/03-inteligencia-artificial/magic-switch.md](../docs/03-inteligencia-artificial/magic-switch.md) | Primero sin IA (escalar y reacomodar) |

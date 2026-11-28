@@ -31,7 +31,8 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | 3 | Mis diseños (panel principal) | [plan/03-mis-disenos.md](plan/03-mis-disenos.md) | ✅ Hecha — **Hito 1 alcanzado** |
 | 4 | Editor (4A núcleo → 4E pulido) | [plan/04-editor.md](plan/04-editor.md) · [investigación](plan/04-editor-investigacion.md) | 🟡 4A–4D ✅ · 4E parcial (falta la prueba de rendimiento) |
 | 5 | Imágenes y exportación | [plan/05-imagenes-y-exportacion.md](plan/05-imagenes-y-exportacion.md) | ✅ Hecha |
-| 6 | Más adelante: plantillas, marca, IA, presentaciones | [plan/06-mas-adelante.md](plan/06-mas-adelante.md) | ⚪ Pendiente |
+| 6 | Más adelante (lista de ideas) | [plan/06-mas-adelante.md](plan/06-mas-adelante.md) | ⚪ Lista |
+| 7 | Plantillas propias y de inicio | [plan/07-plantillas.md](plan/07-plantillas.md) | 🟡 En curso |
 
 **Orden:** 0 → 1 y 2 en paralelo (la autenticación ya usa el sistema visual) → 3 → 4 → 5 → 6.
 

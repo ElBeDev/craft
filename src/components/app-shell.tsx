@@ -6,7 +6,7 @@ import { PopoverLink, SignOutButton } from "./app-shell-client";
 
 const NAV = [
   { href: "/dashboard", label: "Mis diseños", ready: true },
-  { href: "#", label: "Plantillas", ready: false },
+  { href: "/templates", label: "Plantillas", ready: true },
   { href: "#", label: "Marca", ready: false },
   { href: "#", label: "Subidas", ready: false },
 ];
@@ -26,6 +26,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
           <Link href="/dashboard" className="hidden h-8 items-center rounded-control px-3 text-sm font-medium hover:bg-surface-muted sm:flex">
             Mis diseños
+          </Link>
+          <Link href="/templates" className="hidden h-8 items-center rounded-control px-3 text-sm font-medium hover:bg-surface-muted md:flex">
+            Plantillas
           </Link>
         </div>
 
