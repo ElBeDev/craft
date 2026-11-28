@@ -32,6 +32,8 @@
   - Panel, editor (barras, paneles, barra contextual, diálogo Cambiar tamaño), Plantillas y Marca en oscuro; el lienzo y las miniaturas conservan los colores del diseño.
   - Recargar con Oscuro y con Claro: `data-theme` correcto desde el primer pintado y **sin errores de hidratación**.
   - Sistema (sin preferencia guardada): sigue al sistema operativo (oscuro en esta Mac).
+- **Inicio de sesión y visor compartido:** no se revisaron a ojo (con sesión abierta `/sign-in` redirige y el enlace de prueba está desactivado). Usan los mismos tokens; en producción el HTML de `/sign-in` trae el script y el panel `bg-night`.
+- **Producción:** el script está en el HTML; con Sistema y la Mac en oscuro, el panel sale oscuro desde el primer pintado. Logs sin errores. Commit `309965e`.
 - **Aprendizaje:** correr `next build` con `next dev` abierto dejó al servidor de desarrollo sirviendo HTML viejo (sin el script). Se arregló reiniciando `next dev`.
 - **Pendiente menor:** las tarjetas "Combinaciones" del panel Texto se muestran con el color de la interfaz, no con el del texto que insertan.
 
