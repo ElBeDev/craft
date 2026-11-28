@@ -25,7 +25,7 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 
 | # | Meta | Archivo | Estado |
 |---|---|---|---|
-| 0 | Infraestructura: repo, app base, Vercel, base de datos | [plan/00-infraestructura.md](plan/00-infraestructura.md) | ✅ Hecha (falta solo `ALLOWED_EMAILS`) |
+| 0 | Infraestructura: repo, app base, Vercel, base de datos | [plan/00-infraestructura.md](plan/00-infraestructura.md) | ✅ Hecha |
 | 1 | Inicio de sesión y cuentas | [plan/01-autenticacion.md](plan/01-autenticacion.md) | 🟡 Siguiente |
 | 2 | Sistema visual y estructura de la app | [plan/02-sistema-visual.md](plan/02-sistema-visual.md) | 🟡 Siguiente |
 | 3 | Mis diseños (panel principal) | [plan/03-mis-disenos.md](plan/03-mis-disenos.md) | ⚪ Pendiente |
@@ -64,8 +64,8 @@ Cada meta tiene su propio archivo con objetivo, alcance, tareas y criterios de "
 | Estilos | **Tailwind CSS** con tokens propios (ver meta 2) | Rápido para construir la UI del sistema |
 | Base de datos | **Neon Postgres** vía Vercel Marketplace | Provisionado desde Vercel, `DATABASE_URL` automático |
 | ORM | **Drizzle ORM** | Esquema tipado; Better Auth tiene adaptador |
-| Autenticación | **Better Auth** (correo + contraseña) | Usuarios, sesiones y diseños en la misma base; sin otro proveedor |
-| Quién se registra | **Lista blanca** `ALLOWED_EMAILS` | App personal |
+| Autenticación | **Better Auth 1.7** (usuario + contraseña) | Usuarios, sesiones y diseños en la misma base; sin otro proveedor |
+| Quién entra | **Sin registro.** Solo 2 usuarios creados por script, con usuario y contraseña (plugin `username`); de muestra, `demo` | Decisión del usuario 2026-11-27: sin correos |
 | Archivos subidos | **Vercel Blob** (meta 5) | Imágenes dentro de los diseños |
 | Runtime | Node.js (Fluid Compute), sin `edge` | Edge está deprecado en Vercel |
 | Paquetes | npm | Es el instalado |

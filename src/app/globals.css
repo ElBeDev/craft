@@ -1,26 +1,72 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Sistema visual de Craft (plan/02-sistema-visual.md).
+ * Lenguaje tomado de vs-goods.store y adaptado a una aplicación:
+ * fondo beige cálido, superficies blancas r=12, texto casi negro y
+ * acentos rosa, azul, verde y naranja.
+ */
+@theme {
+  --color-canvas: #dad1c3; /* fondo de la app */
+  --color-canvas-soft: #e8e2d9; /* fondo secundario, áreas de lienzo */
+  --color-surface: #ffffff; /* tarjetas, paneles, barra */
+  --color-surface-muted: #f7f5f2; /* hueso: campos, hover */
+  --color-surface-sunken: #f0ece6;
+  --color-ink: #222423; /* texto y botones primarios */
+  --color-ink-soft: #5d5f5c; /* texto secundario */
+  --color-ink-faint: #8f8d88; /* placeholders, metadatos */
+  --color-line: #e4ded5; /* bordes suaves */
+  --color-line-strong: #222423;
+
+  --color-pink: #f7a4d4;
+  --color-blue: #5c8afd;
+  --color-green: #79fba1;
+  --color-orange: #ff6a4d;
+
+  --color-danger: #d63a1f;
+
+  --radius-card: 12px;
+  --radius-control: 6px;
+  --radius-panel: 18px;
+
+  --shadow-float: 0 1px 2px rgb(34 36 35 / 0.06), 0 8px 24px -12px rgb(34 36 35 / 0.18);
+  --shadow-pop: 0 2px 4px rgb(34 36 35 / 0.08), 0 18px 40px -16px rgb(34 36 35 / 0.32);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-weight: 450;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-pink);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+  [popover] {
+    margin: 0;
+    inset: auto;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Superficie flotante estándar (tarjetas, barra, paneles). */
+@utility surface {
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-float);
 }

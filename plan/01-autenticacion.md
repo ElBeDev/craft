@@ -1,62 +1,71 @@
 # Meta 1 — Inicio de sesión y cuentas
 
-**Objetivo:** solo las personas autorizadas pueden crear cuenta. Cada usuario entra con correo y contraseña, y todo lo que crea queda ligado a su cuenta. Ninguna otra persona puede verlo.
+**Objetivo:** solo existen las cuentas que creamos nosotros (2 usuarios). Se entra con **nombre de usuario y contraseña**. Todo lo que cada usuario crea queda ligado a su cuenta y nadie más lo ve.
 
-**Depende de:** meta 0 (base de datos y variables). Las pantallas usan los componentes de la meta 2.
+**Depende de:** meta 0. Las pantallas usan los componentes de la meta 2.
 
-**Fuera de alcance por ahora:** recuperar contraseña por correo y verificación de correo, porque requieren un servicio de email. Quedan anotadas en la sección "Después". También el inicio de sesión con Google o GitHub.
+**Decisión del usuario (2026-11-27):** sin correos y sin registro. Solo 2 usuarios, que el usuario va a definir después. Mientras tanto existe un usuario de muestra `demo`.
 
 ## Reglas de negocio
-1. **Registro con lista blanca.** Solo se aceptan correos que estén en `ALLOWED_EMAILS` (separados por coma, sin distinguir mayúsculas). Cualquier otro recibe: "Este correo no tiene acceso a Craft".
-2. **Contraseña:** mínimo 8 caracteres.
-3. **Sesión:** dura 30 días y se renueva con el uso. La cookie es `httpOnly` y `secure` en producción.
-4. **Aislamiento:** toda consulta de datos del usuario filtra por el `userId` de la sesión del servidor, nunca por un id que mande el cliente.
-5. **Rutas:**
-   - Públicas: `/sign-in`, `/sign-up` y `/api/auth/*`.
+1. **Sin registro público.** No existe la página `/sign-up` y Better Auth tiene `emailAndPassword.disableSignUp: true`. Las cuentas se crean solo con el script `npm run user:create`, que usa una instancia de Better Auth con el registro habilitado y nunca se expone por HTTP.
+2. **Entrada con usuario** (plugin `username`): `POST /api/auth/sign-in/username`. Internamente Better Auth exige un correo, así que el script le pone uno interno, `<usuario>@craft.invalid` (el dominio `.invalid` está reservado y nunca se usa). La entrada por correo (`/sign-in/email`) se desactiva con `disabledPaths`.
+3. **Contraseña:** mínimo 8 caracteres.
+4. **Sesión:** dura 30 días y se renueva una vez al día con el uso (`expiresIn` y `updateAge`). Tiene cookie cache de 5 minutos.
+5. **Aislamiento:** toda consulta de datos filtra por el `userId` de la sesión leída en el servidor, nunca por un id que mande el cliente.
+6. **Rutas:**
+   - Públicas: `/sign-in` y `/api/auth/*`.
    - Todo lo demás requiere sesión. Sin sesión, se redirige a `/sign-in?next=<ruta>`.
-   - Con sesión, `/sign-in` y `/sign-up` redirigen a `/dashboard`.
-6. **Límite de intentos:** usar el rate limit de Better Auth en los endpoints de inicio de sesión y registro, guardado en la base de datos, porque en memoria no funciona entre instancias.
+   - `/sign-in` con una sesión válida redirige a `/dashboard`. Esto se valida en el servidor, no en el proxy, para evitar bucles con cookies vencidas.
+7. **Límite de intentos:** el rate limit de Better Auth se guarda en la base de datos, porque en memoria no funciona entre instancias. Para `/sign-in/username` son 5 intentos por minuto. La IP se lee de `x-real-ip`, que pone Vercel.
 
-## Notas técnicas (verificadas en la documentación de Next 16.4.6)
-El proyecto tiene `cacheComponents: true` y `partialPrefetching: true` (vienen por defecto en `next.config.ts`). Según `node_modules/next/dist/docs/01-app/02-guides/authentication-with-cache-components.md`:
+## Notas técnicas (verificadas en la documentación de Next 16.4.6 y Better Auth 1.7)
+El proyecto tiene `cacheComponents: true` y `partialPrefetching: true`. Según `node_modules/next/dist/docs/01-app/02-guides/authentication-with-cache-components.md`:
 - **Leer la sesión siempre detrás de un `<Suspense>`.** Leer `cookies()` o `headers()` fuera de un boundary es error de build.
-- **No hacer `await` de la sesión en el nivel superior de un layout:** bloquea todo el segmento. La sesión se lee dentro de un componente envuelto en `<Suspense>`.
-- **`getCurrentUser()`** con `'use cache: private'` (puede leer `cookies()` y `headers()`; se cachea solo en el navegador) y `redirect('/sign-in')` si no hay sesión. Devuelve un usuario reducido `{ id, name, email }`, nunca la sesión cruda.
-- **Datos por usuario:** la función exportada resuelve el usuario y llama a una función **no exportada** con `'use cache'` + `cacheTag('designs:<userId>')`, recibiendo solo el `userId`. Así nadie puede pedir los datos de otro.
-- **Server Actions:** volver a leer la sesión dentro de cada acción y llamar a `updateTag()` después de cambiar datos.
-- **Nada de `export const runtime`:** Cache Components exige el runtime de Node.
-- **Para compartir el usuario con Client Components:** pasar la promesa por un contexto y leerla con `use()`.
-- No poner correos ni secretos en las claves de caché ni en los tags; usar el `userId`.
+- **No hacer `await` de la sesión en el nivel superior de un layout.**
+- **`getCurrentUser()`** con `'use cache: private'` y `redirect('/sign-in')` si no hay sesión. Devuelve un usuario reducido `{ id, name, username }`.
+- **Datos por usuario:** la función exportada resuelve el usuario y llama a una función **no exportada** con `'use cache'` + `cacheTag('designs:<userId>')`.
+- **Server Actions:** volver a leer la sesión dentro de cada acción (sin caché) y llamar a `updateTag()` después de cambiar datos.
+- **Nada de `export const runtime`.**
+- No poner datos personales en las claves de caché ni en los tags; usar el `userId`.
+
+Better Auth 1.7 (docs en better-auth.com/docs, versión 1.7):
+- El adaptador de Drizzle viene en el paquete aparte `@better-auth/drizzle-adapter`.
+- El esquema se genera con `npx auth@latest generate --adapter drizzle --dialect postgresql` y se aplica con `drizzle-kit`.
+- `nextCookies()` va **al final** de los plugins.
+- `disableSignUp` bloquea también las llamadas desde el servidor. Por eso el script usa una instancia aparte con el registro habilitado.
+- `auth.api.*` no pasa por el rate limit; solo las peticiones del cliente.
 
 ## Tareas
 
 ### Servidor
-- [ ] 1.1 Instalar `better-auth`, `drizzle-orm`, el driver de Neon/pg y `drizzle-kit`; anotar las versiones en la Bitácora
-- [ ] 1.2 `src/lib/db.ts`: cliente de Drizzle con `DATABASE_URL`
-- [ ] 1.3 `src/lib/auth.ts`: Better Auth con el adaptador de Drizzle, `emailAndPassword`, `session.cookieCache`, rate limit en base de datos y `nextCookies()` como último plugin
-- [ ] 1.4 Hook antes de crear usuario que valide `ALLOWED_EMAILS`
-- [ ] 1.5 Generar el esquema de auth (`npx auth@latest generate`), migrar con `drizzle-kit` y confirmar las tablas en Neon
-- [ ] 1.6 `src/app/api/auth/[...all]/route.ts` con `toNextJsHandler(auth)`; comprobar que `GET /api/auth/ok` devuelve `{ "status": "ok" }`
-- [ ] 1.7 `src/lib/session.ts`: helper `requireUser()` para Server Components y Server Actions. Llama a `auth.api.getSession()` y redirige si no hay sesión
-- [ ] 1.8 `src/proxy.ts`: solo revisa la cookie (`getSessionCookie`) y redirige. La validación real se hace en el servidor con `requireUser()`
+- [ ] 1.1 Instalar `better-auth`, `@better-auth/drizzle-adapter`, `drizzle-orm`, `@neondatabase/serverless`, `server-only`; y como dev: `drizzle-kit`, `tsx` y `dotenv`
+- [ ] 1.2 `src/db/index.ts`: Drizzle con `neon-http` y `DATABASE_URL`
+- [ ] 1.3 `src/lib/auth.ts`: `createAuth({ allowSignUp })` con el adaptador de Drizzle, `emailAndPassword` (`disableSignUp`), `username()`, sesión de 30 días, rate limit en base de datos, `disabledPaths` y `nextCookies()` al final
+- [ ] 1.4 Generar el esquema de auth en `src/db/auth-schema.ts`, migrar con `drizzle-kit` y confirmar las tablas en Neon
+- [ ] 1.5 `src/app/api/auth/[...all]/route.ts`; comprobar que `GET /api/auth/ok` devuelve `{ "status": "ok" }`
+- [ ] 1.6 `src/lib/session.ts`: `getCurrentUser()` (caché privada, para renderizar) y `requireUserId()` (sin caché, para Server Actions)
+- [ ] 1.7 `src/proxy.ts`: solo revisa la cookie y redirige a `/sign-in?next=`
 
-### Cliente e interfaz (estilo de la meta 2)
-- [ ] 1.9 `src/lib/auth-client.ts` con `createAuthClient()`
-- [ ] 1.10 Layout de autenticación: panel visual a la izquierda (collage de tarjetas de colores con mensajes de Craft) y tarjeta blanca con el formulario a la derecha. En móvil, solo el formulario
-- [ ] 1.11 `/sign-in`: correo, contraseña, botón "Entrar ⏎", error visible y enlace a registro
-- [ ] 1.12 `/sign-up`: nombre, correo y contraseña; mensaje claro si el correo no está autorizado
-- [ ] 1.13 Menú de cuenta en la barra superior: nombre, correo, "Mi cuenta" y "Cerrar sesión"
-- [ ] 1.14 `/account`: cambiar nombre, cambiar contraseña (pide la actual) y cerrar las demás sesiones
+### Usuarios (scripts)
+- [ ] 1.8 `npm run user:create -- <usuario> <contraseña> [nombre]`
+- [ ] 1.9 `npm run user:list`: lista usuario, nombre y fecha de creación, sin datos sensibles
+- [ ] 1.10 `npm run user:password -- <usuario> <nueva>`: restablecer la contraseña
+- [ ] 1.11 Crear el usuario de muestra `demo`. Su contraseña se guarda en `credenciales-demo.local.txt`, que está en `.gitignore`
+
+### Interfaz (estilo de la meta 2)
+- [ ] 1.12 `src/lib/auth-client.ts` con `createAuthClient` y `usernameClient()`
+- [ ] 1.13 `/sign-in`: panel visual oscuro con tarjetas flotantes y una tarjeta blanca con usuario, contraseña y "Entrar ⏎". Muestra errores y respeta `?next=`
+- [ ] 1.14 Menú de cuenta en la barra superior: nombre, @usuario, "Mi cuenta" y "Cerrar sesión"
+- [ ] 1.15 `/account`: cambiar nombre, cambiar contraseña (pide la actual) y cerrar las demás sesiones
 
 ### Verificación
-- [ ] 1.15 Local: registro autorizado ✓, registro no autorizado ✗, entrar, salir, contraseña incorrecta muestra error, ruta protegida sin sesión redirige, y `?next=` regresa a la ruta original
-- [ ] 1.16 Muchos intentos fallidos seguidos activan el límite
-- [ ] 1.17 Lo mismo en el preview y en producción de Vercel
+- [ ] 1.16 Local: entrar ✓, contraseña incorrecta muestra error, ruta privada sin sesión redirige, `?next=` regresa a la ruta original, cerrar sesión, y que `POST /api/auth/sign-up/email` sea rechazado
+- [ ] 1.17 `npm run build` sin errores
+- [ ] 1.18 Lo mismo en producción. Muchos intentos fallidos seguidos activan el límite
 
 ## Listo cuando
-En producción, un correo autorizado puede registrarse, salir y volver a entrar. Un correo no autorizado no puede registrarse. Sin sesión, ninguna ruta privada es accesible.
+En producción, `demo` puede entrar, salir y volver a entrar. Nadie puede registrarse. Sin sesión, ninguna ruta privada es accesible.
 
 ## Después
-- Recuperar contraseña y verificar correo (requiere un servicio de email del Marketplace de Vercel)
+- Crear los 2 usuarios definitivos cuando el usuario los dé, y borrar `demo`
 - Passkeys o 2FA (plugins de Better Auth)
-- Panel de administración para editar la lista blanca sin redeploy

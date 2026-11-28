@@ -17,11 +17,11 @@
 ### Vercel
 - [x] 0.7 `vercel link` (proyecto `craft`) y conectar el repo de GitHub para que haya deploys automáticos
 - [x] 0.8 Provisionar Postgres: `vercel integration add neon --no-claim`. Si pide navegador o aceptar términos, el usuario lo completa
-- [ ] 0.9 Variables en Vercel:
+- [x] 0.9 Variables en Vercel:
   - ✅ `DATABASE_URL`: la crea Neon (recurso `craft-db`)
   - ✅ `BETTER_AUTH_SECRET`: `openssl rand -base64 32`, en Production, Preview y Development (tipo Secret)
   - ✅ `BETTER_AUTH_URL`: `https://craft-delta-nine.vercel.app`, **solo en Production**
-  - ⏳ `ALLOWED_EMAILS`: correo(s) autorizados. **Pendiente: el usuario debe decir cuáles**
+  - ~~`ALLOWED_EMAILS`~~: ya no aplica; el usuario decidió no usar correos (ver meta 1)
 - [x] 0.10 `vercel env pull .env.local --yes` y confirmar los nombres con `vercel env ls` (sin imprimir valores)
 - [x] 0.11 Verificar que el deploy de producción carga en la URL de Vercel
 
